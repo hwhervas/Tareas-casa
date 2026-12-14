@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tareas casa">
+<meta name="theme-color" content="#F6F1EA">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAQiElEQVR4Xu2de5QU1Z3H76O6Hl09PcPAyAg+YBEHc2AFfKxLlkgcHLMBEmFdowcInE10JYYwG4WzK2uCMbIb0CzEuO6umxNnxeR4yPGxISYwDonJWXc3CULQrIJAUOQlj5mefnfXvXfPrRoQgenqGqanq6p/H/2Dc5wj09Xf+t77vd9bt/D+9mkIAM4HgcsC9AeIAwBxAN4B5wDAOQDvgHMA4ByAd8A5AHAOwDvgHAA4B+AdcA4AnAPwDjgHAM4BeAecAwDnALwDzgGAcwDeAecAwDkA74BzAOAcgHfAOQBwDsA74BwAOAfgHXAOAJwD8A44xxlgjDBckA+Ba3EKQgWzRCGHCfV+j4UTEIcEU8rTCaV+hHb5BCt5EvThAOJAmCosndQubRl59z823/vtuuvaWLoXgX+AOBClVvKkPnZi81e+E7l4LCa06Yur49NvZb0n5PwD43AOGOWhlPdjYUROPzFPdtd//LONt7VjJYJyaSmIXHr4HcsjIy87+cITOKJJCxE8jJ/fnVodVmxL4One+Izbhy9YiSlFxYLUAcZICJTPxGcuGnHHcjlFZcWanYLUpHMQIiwZTJruXBG78TaUSdqzr1P3idQNFqkTselzI82XH31qJUsniGEixtzvtXBRc86BCRXFAqa0aeHK2I23o3SvHVfOnltIL0n1aOOnNt+zRm0azbNpTGvuRqotcWBKWTZFNOPiL/9TbNpnUapbGkZ/s06qoFRCvfyqi7/6r/rlV1m9J2pNHzUkjr7Iesn45qXr1TETReokom7rXZSiXJoY5sh71tZdfwtLJWoq4taMVdqR1Rg3eeSStcSMo0yyXBsgFBXyRDOavvAIMeoSv9hI6xoREnLeGnZqQBznRtZsyt0zzoQQxIoox2ot4oZ9WOkvsnoFkxqMuKF2jtKR1Su1F3FD6xxlRlav1FTEDac4vEVWr9RMxA2hOAYSWb1SGxE3dHOOAUdWr9RAxA2ROC48snol7BE3LMPKYEVWr4Q64obCOQY3snolvBE38M5RocjqlVBG3GCLo7KR1Suhi7gBFsdQRFavhCviBnbOMWSR1SshirgBFMfQR1avhCXiBm1YqVZk9UooIm6gnKO6kdUrwY+4gXEOn0RWrwQ64gZDHP6KrF4JbMQNgDj8GFm9EsyI6/s5h28jq1cCGHF9LA7/R1avBC3i+nVYCUpk9UqgIq4vnSNYkdUrwYm4vnOOgEZWrwQi4vpLHMGOrF7xfcT1kTjCEFm94u+I65s5R2giq1d8HHF9II7wRVav+DXiVntYCWtk9YovI25VnSPckdUr/ou4VXOOGomsXvFVxK2OOGorsnrFNxG3CuKoxcjqFX9E3CGfc9RsZPWKDyLuEIoDIqtXqh1xh2pYgcg6MKoacYfEOSCyXgjVi7gVdw6IrINCVSJuZcUBkXUwGfKIW0FxQGQdfChF2VMnKl93C0v1VPRE5YrNOTC2EseNK+wTg6NxkU7IE4NLvLgE3rx3JvJ45H5OSCYE5bNE1Zq+8DAxYvaJysMQwv3+/AVQGXFgLIqFhtY7G29rR0oEFfM4WlfylxSoUKjExwsqquZytwiOhBi+4GvaZS0nXnyyQq8Lqow4hMARtXjyyNF/+1tkFaXY+zsoHCPBGdFjTbd/Fesm4qzG35wlPSOidb/0L7l3/49oBuIlTliX/wnrJtF0lknh0++LGTwqIw4kP2Tmjf+SZiDHi/4/IcaCWdRsENzCtf1CtVMIREj+3bcyb75GonXybikN50SLVkIZCFVOHAgRIyaHwtLY4iC6aY+aQB9YNUg0Jl8Pxct4vVw5PzMgKuYc0jx4Ccs4dRmw/Gyhe8OeQIhzjrD9DxJCIIIl5X5HgsvL4vxbPSopjlqFC04woUZMTiA4k1Mu2aJluWWRCswMKgeIY5DhnBNV56y4+c1fvf7e24eTJxt0c+KocZ9qua4hPpzn0iQ4oR3EMZgwzqhu7jn67upXntl+8B2CCSFECLHprf/dsK3z/hmfm9FyLc9ng6KPCq6Q1hqcM2rEdh3et+RHj+08vK8xGq83zJhqxLXocDPenU3+zUtP/HLXb4luyulIEABxDA6cM6JFdx/a++Xn16UKuXrdtDhjnHPBmeAWZxqNRCPa2lef606cwIoi3Ofq1QfEMQjIGWhES2VTD7z8VCKXNiKadc76BBNcj6jvdX/Qtfs3WDV4qdUtvwDiuFCE4ERRU4XcshfWv9fzQUyLsn5WrrgQEapsP7wXBWTFD8RxQQghBFWS+Wz78+t2HNpbQhkOBOGeXDoo6zogjoEjlUEIwWT5fz6x7dCeBiPWn2f0geXgMqquERFFrov5HhDHAJHKwJhEtDVdG359YFejUXfuPOMsCMJM8BsumRCUrgDEMRDk+6gxJqq+ZkvHszt+3mDIbFL6f6QQmsilrxk9fnrLtSKfoaTspfTqAeIYCFwgoqhrO//j2e1dI6Jx5rZuQTFJ5jONRt3KmQtVJSJklxQAccAKqWcszhRz2NO/2tixbcvI2DBXz6CEpvLZiSPHPDzr7tH1TaKQgxXScMI4V8z6Ta93Pvk/P24y692VgUm2mG/QzdWz7h7d2MwKWRycbgWGFQ/I6iRat2l716rODl1RXQMHwSRrFepU/fF5y5obLmLZFCXUw99XbUAc5WJJZcQ373z161ueNlUdY1x6CZxgXGRWnWY8Pq+9ZdQ4LiehQVJGZXeCVRoZJp19lHIXTWXnd4wzxYjten/3P/z8h9GIRjDmJX0DY8y4bFXWf+bellFXsGwycMoIqji4EBghrETsxx0EYhZnReyIpAL01a2H9i594TtFy1KVCC+5dU2aihCZYv6htsVXXdoSUGUEUhyy5VJ1JNDR7qPvJ44pVBk7rDkeb0RWkbPioAcBp26Vynh+XbKQMxSVlVYGkspIF3Kr2hbNmvxJlgmkZzgELMpKZWjmW4f2PPnai78/sj+ZzxBMhhmx6WMn3fPxWxtjDXxQg6KjjCM9Hyx9YX05yrDHOJQtFlbd/PnZU1pZOhHE0eQ0QZqQOsr4yRuv/tVz3/rv/b8vMstUdSOipgrZjTt/+fkfPLL7yH6iGi4FR9n0FfG59MqXn+rJpoyIVtoz5K1G6LF0YskNc2ZPbbMCrgy7JgwIzmiy+9Ceb77yjEJInW5ie1bIhaCYDI/Gjya7H3j5qXQuTfsvzcvnwyK+vLoVIUQJOZ5OLLrm5sU3zGGZhBK0bHIugREHkmM5euK1Fy3GIjRypj0IhIrcqtPNA4ljSzY+uufYAaqbF+IfThGfKvQV8e51q+0ZJzPJ+VNal9+8iFuFIDQn7gRDHAIJokSOdR9988h+I6Kfdw8m48xU9beOHViy8dFdh/dR1wK9H4QQ3K5bv/XKht+8v3tYNOa6DKoQeiLTe/sf37iibTEv5LAMUxXJTUNMQMQhBKLKgcTxZD5LSb+rT4zzuBZNFXJLn1+369Bearh/r2fhFPFU1ddsfvonb/96hFlfZO51a3c2de0lV973yTt5MS+VUZlEPfQEQxwOEUKJ23W3ODMUNWnr4+2DexRZmbo9bnoKgQTHiES0tbKI39pgbxIu/ZVQQnuyqSmjxq2b+xVNUXBA9v+VSTDEIe9FqzCmsblBmjwvbdpMcENu6swv+dG3f7rzVVpGpe4g57aa+VjXhg1OEe/2kKZdt2Ymjxq3fl57TDW4VQxQqVYOAREHwpxZ8XjjjWMmpWRJ4fJrM8E1JWIJ9uDPvrdpx1Zqum/TcqqTH2/venZ71/BovBzPSOUzlzVctH7uspiq25PQYFzM8gnM55Fr0qx4z7RbR9ePSBdy1O2b4IIrhJqqsWpLx6btWxWz3naC8+/cZIIr0fpN27u+0bUhrpmlexOZWu0ivl43V3/6rpgR48V8+JQRpHUOuSxtFYfVNTw250txzchaBdfFR1nBYGyq+kOdHS9t66R6TKrjnMJMFvGauWlH16otHdGIJs+TKfnE0eki/rvz2q+061YS/CWN8xIY55BCxoTncy2jr3h8XnudZtjji0sJbocPbEaMhzo7Hu3sIBFD2K3Y6Wthb9GIv/6HN1Zt6egr4kvWrU4RH1P7iniWTYVVGUFyDgdCCMumWprHfv/OByY1j01kU64Lkc6X3aDHntnWubazg6j6aX1IZRixXQff+buf/ruuqOSjujmX03XrgzMXtFxypZUJ2OYdrwTJORwooSyfGd1w0fp57ZNHjespRx9IMMFHmPUbtm9ds6WDqAam1GKWVIZdt/bm0xGquG7REEKkCrmHb1n8iQnXs3RCoQHbvOOV4InD0QfPZ2Kq7ujjZDbp6h8IyTwy3Kz7wY6tq3/2vbRVVMyGtw/uOVXEay5bNOyZSKaYt4v4m1gu7TqihYBAisMeXyi3ClIfc5f9yaUTurNJ1/yCkFxCHR6NP/e7X9z34uPvHH131ebvd9vPPbsuaRCMe/Ppr7UumD2l1cr0lvN3hYCgisOZnwqpD+2f//L+O66eccKDf8R/d3jfXT/85sHe4zFVd11CdaqT+VNa50xpZZneclwqHARYHPbOGiKYhTlb0bZ4/uSbjqfLKsoZl0tkAmGKaTlLGscziQVTWu9rXcDyadf1+zARbHE4+pDncBVyK9oWLZjaeizVQzBxLUWdCON6gop8hjGfnj+5dXnbIrnSJZzTAWuFwIujb/e5ELyQWz5z4V03zEoXsgINQjXqjCafGDtpRduiviLerfYLGWEQh6MPggQv5Je2Lnxw5sJ0Iecsfw3421LsuvXa0eMf+vMvcqsQpiK+fEIiDhtMMLbSPXOmzlzVtihdyCEhBjZFcIr4yaPGrZvXHtdMzGr06O2A7T53RSGUpROzJ9+EEPr65qeNiGavbnk4ve+jRbzOrXCWauUQJufoQy6hZpKzr57x2Ge+FI2oOatQ/rJE33PPRuyRT98V082w1q1lEkJxOBvBWTY142N/Kis6VZcVrlvF7yyc9D33PFc+9xziurVMwikOZ4ndSve0jBr3oT5KVrjnPvcc4rq1TEIrDvtxAUVWuI4+Slb8GJ313HOYi/jyCbM4+ircj1b8EXr2HBzbMSdrFf6+df5Vl04I7nPPg07IxXFuxf9BqpsSQu0jIgkmTlFyNNW9+Jq2WVNaA3e+SkUJvzg+UvHPXXbrxD9L5jI92VSqkE3lMycyvVzw+2d87t7pf2F7Rk1ckDIJ2zpHfxBCnQr3G7P+evbHpr22b+cfuo9EqDKh6bKZ46eOuXisyGVoLfUm5VAr4jhV4TLEstePnXT9H12NmCXPS6AKsgo8kwrWO5SGhhoSh1PByIeX8hkh+v7sVDCgjPNSW+JwkM+YnK7kLqCcCz0w/wL6n6jBtQH6ncXDpQH6wzdzjtOv2a3xSYBzHfzxBjifiAPLN5Ybsb54WcsIhqgpX1LsA334QBwYC25ld/0W6zH5/uaBb+0LBUKgiMbTvZjY5+9WFby/fVpVfwEHIQoFP9wrPgErqnzJebXxgXNIMNaMal8KP+FlX2Pl8Ik4kE8uB3Am1fcuwLeAOIB+AXEAIA7AO+AcADgH4B1wDgCcA/AOOAcAzgF4B5wDAOcAvAPOAYBzAN4B5wDAOQDvgHMA4ByAd8A5AHAOwDvgHAA4B+AdcA4AnAPwDjgHAM4BeAecAwDnALwDzgH0y/8D28fsZGEj4D0AAAAASUVORK5CYII=">
+<link rel="icon" href="data:image/png;base64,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">
+<title>Tareas de casa</title>
+<style>
+:root{--bg:#F6F1EA;--card:#fff;--ink:#2B2622;--muted:#8A8078;--line:#EAE2D8;--acc:#E0703A;--ok:#3E8E5E;--no:#C8463D;--amb:#D49A1A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 90px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 14px}
+header h1{font-size:22px;margin:0}
+.yo{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 12px 5px 6px;font-size:14px;cursor:pointer}
+.dot{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;flex:none}
+h2{font-size:17px;margin:22px 2px 10px}
+h2 .n{background:var(--acc);color:#fff;border-radius:10px;padding:1px 8px;font-size:13px;margin-left:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.tarea .fila{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tit{font-weight:600}
+.pts{color:var(--muted);font-size:13px;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.chip{font-size:12px;background:#F1EBE3;border-radius:10px;padding:3px 9px;color:#5c544d}
+.chip.rojo{background:#FBE4E1;color:var(--no)}.chip.verde{background:#E2F1E7;color:var(--ok)}.chip.ambar{background:#FBF0D7;color:#9a6c07}
+.per{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+.per .dot{width:18px;height:18px;font-size:10px}
+.fecha{font-size:12px;font-weight:600;color:var(--acc)}
+.acciones{display:flex;gap:8px;margin-top:10px}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-size:15px;font-weight:600;cursor:pointer;background:#F1EBE3;color:var(--ink)}
+.btn.ok{background:var(--ok);color:#fff}.btn.no{background:#fff;color:var(--no);border:1.5px solid var(--no)}
+.btn.acc{background:var(--acc);color:#fff}.btn.grande{flex:1;padding:12px;font-size:17px}
+.btn.sec{background:#F1EBE3;color:#5c544d;font-weight:500}
+.btn.full{width:100%;padding:13px}
+.vacio{color:var(--muted);text-align:center;padding:18px 10px}
+.done{opacity:.72}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav button{background:none;border:0;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;position:relative;cursor:pointer}
+nav button span{font-size:22px}
+nav button.on{color:var(--acc);font-weight:700}
+nav .badge{position:absolute;top:0;right:4px;background:var(--no);color:#fff;border-radius:9px;font-size:10px;padding:1px 5px}
+.semnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.semnav b{font-size:15px;text-align:center;flex:1}
+select,input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+input[type=checkbox]{width:auto}
+.dia{margin-bottom:12px}
+.dia h3{font-size:14px;margin:0 0 6px;color:var(--muted)}
+.dia.hoy h3{color:var(--acc)}
+.linea{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.linea:first-of-type{border-top:0}
+.linea .h{color:var(--muted);width:44px;flex:none;font-size:13px}
+.linea .nm{flex:1}
+.st{width:10px;height:10px;border-radius:50%;background:#D9D0C5;flex:none}
+.st.ok{background:var(--ok)}.st.no{background:var(--no)}.st.hecha{background:var(--amb)}.st.venc{background:#fff;border:2px solid var(--no)}
+.rank{display:flex;align-items:center;gap:12px}
+.rank .pos{font-size:22px;width:30px;text-align:center}
+.rank .nm{flex:1;font-weight:600}
+.rank .big{font-size:22px;font-weight:700}
+.rank small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.lista-t{cursor:pointer}
+.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.modal{position:fixed;inset:0;background:rgba(30,25,20,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.modal.hidden{display:none}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
+.sheet h2{margin-top:0}
+label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+.dias{display:flex;gap:6px}
+.dias label{flex:1;text-align:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 0;font-weight:600;font-size:14px}
+.dias input{display:none}
+.dias label:has(input:checked){background:var(--acc);color:#fff;border-color:var(--acc)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.row2{display:flex;gap:10px}.row2>div{flex:1}
+.miembro{display:grid;grid-template-columns:1fr 110px 34px;gap:6px;margin-bottom:6px;align-items:center}
+.miembro .x2{grid-column:1/4;display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px}
+.miembro .x2 input[type=text]{width:110px}
+.pareja{display:grid;grid-template-columns:70px 1fr 1fr 34px;gap:6px;align-items:center;margin-bottom:6px;font-size:14px;font-weight:600}
+.x{background:none;border:0;font-size:20px;color:var(--no);cursor:pointer}
+.quien{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quien button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 8px;font-size:16px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.quien .dot{width:44px;height:44px;font-size:18px}
+.centro{text-align:center;padding:30px 10px}
+.err{background:#FBE4E1;color:var(--no);border-radius:10px;padding:10px;margin:10px 0;font-size:14px}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+#toast.v{opacity:1}
+.resumen{display:flex;gap:10px}
+.resumen .card{flex:1;text-align:center;margin:0}
+.resumen b{display:block;font-size:24px}
+.resumen span{font-size:12px;color:var(--muted)}
+#print{display:none}
+@media print{
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-family:-apple-system,Arial,sans-serif;color:#000}
+  #print h1{font-size:22px;margin:0 0 4px}
+  #print p{margin:0 0 14px;color:#555}
+  #print table{width:100%;border-collapse:collapse}
+  #print th,#print td{border:1px solid #999;padding:8px;text-align:left;vertical-align:top;font-size:14px}
+  #print th{width:110px;background:#f3f3f3}
+  #print .c{display:block;margin:3px 0}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="centro">Cargando…</div></div>
+<div id="modal" class="modal hidden"></div>
+<div id="toast"></div>
+<div id="print"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyABJSYeb6NPJ3jvW-7ACKaMsov35xHCMWE",
+  authDomain: "tareas-del-hogar-2b4c7.firebaseapp.com",
+  projectId: "tareas-del-hogar-2b4c7",
+  storageBucket: "tareas-del-hogar-2b4c7.firebasestorage.app",
+  messagingSenderId: "547502557621",
+  appId: "1:547502557621:web:f102b032d4e5973e4b71fc"
+};
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb);
+const db = getFirestore(fb);
+
+// ---------- utilidades ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get:k=>{try{return localStorage.getItem(k)}catch{return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}, del:k=>{try{localStorage.removeItem(k)}catch{}} };
+const DIAS = ['L','M','X','J','V','S','D'];
+const DIAS_L = ['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const COLORES = ['#E0703A','#B5559C','#3E8E5E','#4A7BC8','#D4A017','#6B5BD6','#2A9D9F','#C8463D'];
+const FREC = {diaria:'Diaria',semanal:'Semanal',mensual:'Mensual',trimestral:'Trimestral'};
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const wdIdx = d => (d.getDay()+6)%7;
+const lunes = d => addDays(new Date(d.getFullYear(),d.getMonth(),d.getDate()), -wdIdx(d));
+const hoyStr = () => ymd(new Date());
+const limiteDe = (fecha,hora) => { const d = parse(fecha); const [h,m] = (hora||'23:59').split(':').map(Number); d.setHours(h||0,m||0,0,0); return d.getTime(); };
+const fCorta = s => { const d = parse(s); return `${DIAS_L[wdIdx(d)].slice(0,3)} ${d.getDate()}`; };
+const fLarga = s => { const d = parse(s); const t = `${DIAS_L[wdIdx(d)]} ${d.getDate()} de ${MESES[d.getMonth()]}`; return t[0].toUpperCase() + t.slice(1); };
+const letra = i => String.fromCharCode(65+i);
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('v'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('v'),1800); }
+
+// ---------- estado ----------
+const S = { fam: ls.get('fam'), yo: ls.get('yo'), config:null, tareas:[], registros:{}, cargado:{c:false,t:false,r:false},
+  tab:'hoy', semana: lunes(new Date()), filtro: 'todos', occ:{}, unsub:[], error:'' };
+
+const miembros = () => S.config?.miembros || [];
+const miembro = id => miembros().find(m => m.id === id);
+const yo = () => miembro(S.yo);
+const esPadre = () => yo()?.rol === 'padre';
+const hijos = () => miembros().filter(m => m.rol !== 'padre');
+const nombres = ids => ids.map(id => miembro(id)?.nombre).filter(Boolean).join(' y ');
+
+// ---------- calendario de tareas ----------
+function parejaDelMes(d, grupo){
+  const r = S.config?.rotacion; const ps = (r?.parejas || []).map(p => (p.ids||[]).filter(miembro)).filter(p => p.length);
+  if (!ps.length) return [];
+  const [iy,im] = (r.inicio || hoyStr().slice(0,7)).split('-').map(Number);
+  const n = ps.length;
+  const i = ((((d.getFullYear()*12 + d.getMonth()) - (iy*12 + im-1) + Number(grupo||0)) % n) + n) % n;
+  return ps[i];
+}
+function occ(t, fecha, personas, slot){
+  const key = `${t.id}_${fecha}_${slot}`;
+  return { key, tarea:t, fecha, personas, reg:S.registros[key], limite: limiteDe(fecha, t.hora) };
+}
+function ocurrencias(fecha){
+  const d = parse(fecha), wd = wdIdx(d), dia = d.getDate();
+  const ultimo = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  const out = [];
+  if (S.config?.creada && fecha < ymd(new Date(S.config.creada))) return out;
+  for (const t of S.tareas){
+    if (t.activa === false) continue;
+    const dm = Math.min(Number(t.diaMes)||1, ultimo);
+    let toca = false;
+    if (t.frecuencia === 'diaria') toca = true;
+    else if (t.frecuencia === 'semanal') toca = (t.dias||[]).includes(wd);
+    else if (t.frecuencia === 'mensual') toca = dia === dm;
+    else if (t.frecuencia === 'trimestral') toca = d.getMonth()%3 === 0 && dia === dm;
+    if (!toca) continue;
+    const personas = t.asignacion === 'rotacion' ? parejaDelMes(d, t.grupo) : (t.personas||[]).filter(miembro);
+    if (t.asignacion === 'cada') personas.forEach(p => out.push(occ(t, fecha, [p], p)));
+    else out.push(occ(t, fecha, personas, 'g'));
+  }
+  return out.sort((a,b) => (a.tarea.hora||'99').localeCompare(b.tarea.hora||'99'));
+}
+function occDeRegistro(key, r){
+  const t = S.tareas.find(x => x.id === r.tareaId) || { id:r.tareaId, nombre:r.nombre, puntos:r.puntosBase, hora:'' };
+  return { key, tarea:t, fecha:r.fecha, personas:r.personas||[], reg:r, limite:r.limite };
+}
+
+// ---------- puntos ----------
+function puntosDe(r){
+  if (!r) return 0;
+  const base = Number(r.puntosBase)||0;
+  if (r.estado === 'ok') return (r.hechaEn||0) <= r.limite ? base : Math.round(base/2);
+  if (r.estado === 'no') return -base;
+  return 0;
+}
+function marcador(desde, hasta){
+  const res = {}; miembros().forEach(m => res[m.id] = {pts:0, ok:0, no:0, antic:0});
+  for (const r of Object.values(S.registros)){
+    if (r.fecha < desde || r.fecha > hasta) continue;
+    const p = puntosDe(r);
+    for (const id of r.personas||[]){
+      const x = res[id]; if (!x) continue;
+      x.pts += p;
+      if (r.estado === 'ok'){ x.ok++; x.antic += (r.limite - (r.hechaEn||r.limite)) / 60000; }
+      if (r.estado === 'no') x.no++;
+    }
+  }
+  return res;
+}
+
+// ---------- acciones ----------
+const refFam = () => doc(db, 'familias', S.fam);
+const colFam = n => collection(db, 'familias', S.fam, n);
+
+async function marcar(o, estado){
+  const prev = o.reg;
+  const data = { tareaId:o.tarea.id, nombre:o.tarea.nombre, fecha:o.fecha, personas:o.personas, limite:o.limite,
+                 puntosBase: Number(prev?.puntosBase ?? o.tarea.puntos) || 0, estado };
+  if (!prev?.hechaEn && estado !== 'no'){ data.hechaEn = Date.now(); data.hechaPor = S.yo; }
+  if (estado === 'ok' || estado === 'no'){ data.verificadaPor = S.yo; data.verificadaEn = Date.now(); }
+  await setDoc(doc(colFam('registros'), o.key), data, { merge:true });
+  toast(estado==='hecha' ? '¡Bien! Ahora falta el visto bueno' : estado==='ok' ? 'Tarea validada' : 'Marcada como no cumplida');
+}
+async function deshacer(o){ await deleteDoc(doc(colFam('registros'), o.key)); toast('Deshecho'); }
+
+// ---------- arranque ----------
+onAuthStateChanged(auth, u => { if (u) arrancar(); });
+signInAnonymously(auth).catch(e => { S.error = 'No se pudo conectar ('+e.code+'). Revisa que el acceso Anónimo esté activado en Firebase → Authentication.'; pintarError(); });
+
+function arrancar(){ if (!S.fam) return pantallaCodigo(); suscribir(); }
+function onErr(e){ S.error = e.code === 'permission-denied' ? 'Sin permiso para leer los datos. Revisa las reglas de Firestore.' : 'Error: '+(e.message||e.code); pintarError(); }
+function pintarError(){ $('#app').innerHTML = `<div class="centro"><h1>Tareas de casa</h1><div class="err">${esc(S.error)}</div><button class="btn sec" onclick="location.reload()">Reintentar</button></div>`; }
+
+function suscribir(){
+  S.unsub.forEach(f => f()); S.unsub = [];
+  S.unsub.push(onSnapshot(refFam(), s => {
+    if (!s.exists()){ salirFamilia(); return; }
+    S.config = s.data(); S.cargado.c = true; render();
+  }, onErr));
+  S.unsub.push(onSnapshot(colFam('tareas'), qs => {
+    S.tareas = qs.docs.map(d => ({ id:d.id, ...d.data() })); S.cargado.t = true; render();
+  }, onErr));
+  const n = new Date(); const desde = ymd(new Date(n.getFullYear(), n.getMonth()-3, 1));
+  S.unsub.push(onSnapshot(query(colFam('registros'), where('fecha','>=',desde)), qs => {
+    const r = {}; qs.forEach(d => r[d.id] = d.data()); S.registros = r; S.cargado.r = true; render();
+  }, onErr));
+}
+function salirFamilia(){ S.unsub.forEach(f => f()); S.unsub = []; ls.del('fam'); ls.del('yo'); S.fam = null; S.yo = null; S.config = null; pantallaCodigo(); }
+
+// ---------- pantalla: código familiar ----------
+function pantallaCodigo(){
+  $('#app').innerHTML = `<div class="centro"><h1>Tareas de casa</h1><p class="sub">Escribe el código secreto de vuestra familia. Todos los móviles de casa tienen que usar el mismo.</p></div>
+  <div class="card"><label class="f">Código familiar (mínimo 10 caracteres)</label><input id="cod" autocapitalize="off" autocomplete="off" placeholder="p. ej. casa-tareas-7391">
+  <div id="codmsg"></div><div style="margin-top:12px"><button class="btn acc full" id="entrar">Entrar</button></div></div>`;
+  $('#entrar').onclick = async () => {
+    const c = $('#cod').value.trim().toLowerCase().replace(/\s+/g,'-');
+    const msg = $('#codmsg');
+    if (c.length < 10 || c.includes('/')){ msg.innerHTML = '<div class="err">Usa al menos 10 caracteres, sin barras.</div>'; return; }
+    msg.innerHTML = '<p class="sub">Comprobando…</p>';
+    try{
+      S.fam = c;
+      const s = await getDoc(refFam());
+      if (s.exists()){ ls.set('fam', c); suscribir(); return; }
+      msg.innerHTML = `<p class="sub">No hay ninguna familia con este código. ¿Es la primera vez? Crea la vuestra y apuntad bien el código.</p><button class="btn ok full" id="crear">Crear nuestra familia</button>`;
+      $('#crear').onclick = async () => { await crearFamilia(c); ls.set('fam', c); suscribir(); };
+    }catch(e){ S.fam = null; msg.innerHTML = `<div class="err">${esc(e.code==='permission-denied'?'Sin permiso: revisa las reglas de Firestore.':e.message)}</div>`; }
+  };
+}
+
+async function crearFamilia(code){
+  const b = writeBatch(db);
+  b.set(doc(db,'familias',code), {
+    creada: Date.now(), centimosPorPunto: 0,
+    miembros: [
+      {id:'haydan', nombre:'Haydan', rol:'padre', movil:true, color:COLORES[0], pin:''},
+      {id:'mama', nombre:'Mamá', rol:'padre', movil:true, color:COLORES[1], pin:''},
+      {id:'belen', nombre:'Belén', rol:'hijo', movil:true, color:COLORES[2]},
+      {id:'clara', nombre:'Clara', rol:'hijo', movil:true, color:COLORES[3]},
+      {id:'rosa', nombre:'Rosa', rol:'hijo', movil:false, color:COLORES[4]},
+      {id:'santiago', nombre:'Santiago', rol:'hijo', movil:false, color:COLORES[5]},
+    ],
+    rotacion: { inicio: hoyStr().slice(0,7), parejas: [ {ids:['clara','rosa']}, {ids:['belen','santiago']} ] }
+  });
+  const T = [
+    ['Lavaplatos','diaria',[],'22:00',2,'rotacion',0,[]],
+    ['Limpiar cocina','diaria',[],'22:00',2,'rotacion',1,[]],
+    ['Ordenar la habitación','diaria',[],'21:00',1,'cada',0,['belen','clara','rosa','santiago']],
+    ['Ir a por el pan','diaria',[],'13:00',1,'rotacion',0,[]],
+    ['Ducharse a su hora','diaria',[],'21:30',1,'fija',0,[]],
+    ['Vaciar el cesto de la ropa sucia','semanal',[0,3],'20:00',1,'rotacion',1,[]],
+    ['Poner lavadora y doblar ropa','semanal',[1,4],'21:00',3,'rotacion',0,[]],
+    ['Pasar la Dyson','semanal',[2,5],'20:00',3,'rotacion',1,[]],
+    ['Limpiar baños','semanal',[5],'13:00',5,'rotacion',0,[]],
+    ['Revisar la nevera','semanal',[6],'21:00',2,'rotacion',1,[]],
+  ];
+  T.forEach(([nombre,frecuencia,dias,hora,puntos,asignacion,grupo,personas]) =>
+    b.set(doc(collection(db,'familias',code,'tareas')), {nombre,frecuencia,dias,diaMes:1,hora,puntos,asignacion,grupo,personas,activa:true}));
+  await b.commit();
+}
+
+// ---------- pantalla: ¿quién eres? ----------
+function pantallaQuien(todos){
+  const lista = miembros().filter(m => todos || m.movil);
+  $('#app').innerHTML = `<div class="centro"><h1>¿Quién eres?</h1><p class="sub">Elige tu nombre. Este móvil lo recordará.</p></div>
+  <div class="quien">${lista.map(m => `<button data-quien="${esc(m.id)}"><span class="dot" style="background:${esc(m.color)}">${esc(m.nombre[0]||'?')}</span>${esc(m.nombre)}</button>`).join('')}</div>
+  ${todos?'':'<p class="centro"><button class="btn sec" data-quien-todos>Ver a todos</button></p>'}`;
+}
+function elegirYo(id){
+  const m = miembro(id); if (!m) return;
+  if (m.rol === 'padre' && m.pin){ const p = prompt(`PIN de ${m.nombre}`); if (p !== m.pin){ if (p !== null) toast('PIN incorrecto'); return; } }
+  S.yo = id; ls.set('yo', id); S.tab = 'hoy'; render();
+}
+
+// ---------- render principal ----------
+function render(){
+  if (!S.cargado.c || !S.cargado.t || !S.cargado.r) return;
+  if (!yo()) return pantallaQuien(false);
+  S.occ = {};
+  const y = yo();
+  const pend = esPadre() ? Object.values(S.registros).filter(r => r.estado === 'hecha').length : 0;
+  const tabs = [['hoy','🏠','Hoy'],['semana','📅','Semana'],['puntos','⭐','Puntos'],['tareas','📋','Tareas'],['ajustes','⚙️','Ajustes']];
+  const vistas = { hoy:vHoy, semana:vSemana, puntos:vPuntos, tareas:vTareas, ajustes:vAjustes };
+  $('#app').innerHTML = `<header><h1>${{hoy:'Hoy',semana:'Semana',puntos:'Puntos',tareas:'Tareas',ajustes:'Ajustes'}[S.tab]}</h1>
+    <div class="yo" data-tab="ajustes"><span class="dot" style="background:${esc(y.color)}">${esc(y.nombre[0])}</span>${esc(y.nombre)}</div></header>
+    ${vistas[S.tab]()}
+    <nav>${tabs.map(([k,i,t]) => `<button data-tab="${k}" class="${S.tab===k?'on':''}"><span>${i}</span>${t}${k==='hoy'&&pend?`<i class="badge">${pend}</i>`:''}</button>`).join('')}</nav>`;
+}
+
+const personasHTML = ids => ids.length ? ids.map(id => { const m = miembro(id); return m ? `<span class="per"><span class="dot" style="background:${esc(m.color)}">${esc(m.nombre[0])}</span>${esc(m.nombre)}</span>` : ''; }).join('') : '<span class="chip rojo">Sin asignar</span>';
+
+function chipEstado(o){
+  const r = o.reg;
+  if (!r) return o.limite < Date.now() ? '<span class="chip rojo">Vencida</span>' : `<span class="chip">Antes de las ${esc(o.tarea.hora||'23:59')}</span>`;
+  if (r.estado === 'hecha') return '<span class="chip ambar">Hecha · falta el visto bueno</span>';
+  const p = puntosDe(r);
+  if (r.estado === 'ok') return `<span class="chip verde">✓ ${p>=0?'+':''}${p} pts${(r.hechaEn||0) > r.limite ? ' · tarde' : ''}</span>`;
+  return `<span class="chip rojo">✗ ${p} pts</span>`;
+}
+
+function tarjeta(o){
+  S.occ[o.key] = o;
+  const r = o.reg, k = esc(o.key), mio = o.personas.includes(S.yo);
+  let b = '';
+  if (esPadre()){
+    if (!r){ b = `<button class="btn ok" data-a="ok" data-k="${k}">✓ Hecha</button>`; if (o.limite < Date.now()) b += `<button class="btn no" data-a="no" data-k="${k}">✗ No cumplida</button>`; }
+    else if (r.estado === 'hecha') b = `<button class="btn ok" data-a="ok" data-k="${k}">✓ Bien hecha</button><button class="btn no" data-a="no" data-k="${k}">✗ No vale</button>`;
+    else b = `<button class="btn sec" data-a="undo" data-k="${k}">Deshacer</button>`;
+  } else if (mio){
+    if (!r) b = `<button class="btn ok grande" data-a="hecha" data-k="${k}">¡Hecha!</button>`;
+    else if (r.estado === 'hecha') b = `<button class="btn sec" data-a="undo" data-k="${k}">Deshacer</button>`;
+  }
+  return `<div class="card tarea ${r && r.estado!=='hecha'?'done':''}"><div class="fila"><div class="tit">${esc(o.tarea.nombre)}</div><div class="pts">${Number(o.tarea.puntos)||0} pts</div></div>
+    <div class="meta">${o.fecha!==hoyStr()?`<span class="fecha">${fCorta(o.fecha)}</span>`:''}${chipEstado(o)}${personasHTML(o.personas)}</div>
+    ${b?`<div class="acciones">${b}</div>`:''}</div>`;
+}
+
+// ---------- vista: hoy ----------
+function vHoy(){
+  const hoy = hoyStr(), ahora = Date.now();
+  const occs = ocurrencias(hoy);
+  let h = `<p class="sub" style="margin:-8px 2px 0">${fLarga(hoy)}</p>`;
+  if (esPadre()){
+    const revisar = Object.entries(S.registros).filter(([,r]) => r.estado === 'hecha').map(([k,r]) => occDeRegistro(k,r)).sort((a,b) => a.fecha.localeCompare(b.fecha));
+    const vencidas = [];
+    for (let i = 7; i >= 0; i--) ocurrencias(ymd(addDays(new Date(), -i))).forEach(o => { if (!o.reg && o.limite < ahora) vencidas.push(o); });
+    const resto = occs.filter(o => (o.reg && o.reg.estado !== 'hecha') || (!o.reg && o.limite >= ahora));
+    h += `<h2>Por revisar${revisar.length?`<span class="n">${revisar.length}</span>`:''}</h2>` + (revisar.length ? revisar.map(tarjeta).join('') : '<div class="card vacio">Nada pendiente de revisar 👌</div>');
+    if (vencidas.length) h += `<h2>Vencidas sin marcar<span class="n">${vencidas.length}</span></h2>` + vencidas.map(tarjeta).join('');
+    h += `<h2>Hoy en casa</h2>` + (resto.length ? resto.map(tarjeta).join('') : '<div class="card vacio">No queda nada más para hoy.</div>');
+  } else {
+    const m = marcador(hoyStr().slice(0,8)+'01', hoy)[S.yo] || {pts:0};
+    const sem = marcador(ymd(lunes(new Date())), hoy)[S.yo] || {pts:0};
+    const mias = occs.filter(o => o.personas.includes(S.yo));
+    const atras = [];
+    for (let i = 3; i >= 1; i--) ocurrencias(ymd(addDays(new Date(), -i))).forEach(o => { if (!o.reg && o.personas.includes(S.yo)) atras.push(o); });
+    const quedan = mias.filter(o => !o.reg).length;
+    h += `<div class="resumen" style="margin-top:14px"><div class="card"><b>${quedan}</b><span>por hacer hoy</span></div><div class="card"><b>${sem.pts}</b><span>pts esta semana</span></div><div class="card"><b>${m.pts}</b><span>pts este mes</span></div></div>`;
+    h += `<h2>Tus tareas de hoy</h2>` + (mias.length ? mias.map(tarjeta).join('') : '<div class="card vacio">Hoy no tienes tareas 🎉</div>');
+    if (atras.length) h += `<h2>Te quedaron pendientes</h2><p class="sub" style="margin:-6px 2px 10px">Si las haces ahora cuentan la mitad de puntos.</p>` + atras.map(tarjeta).join('');
+  }
+  return h;
+}
+
+// ---------- vista: semana ----------
+function vSemana(){
+  const ini = S.semana, fin = addDays(ini, 6), hoy = hoyStr(), ahora = Date.now();
+  let h = `<div class="semnav"><button class="btn sec" data-sem="-1">‹</button><b>${ini.getDate()} ${MESES[ini.getMonth()].slice(0,3)} – ${fin.getDate()} ${MESES[fin.getMonth()].slice(0,3)}</b><button class="btn sec" data-sem="1">›</button></div>
+  <div class="row2" style="margin-bottom:14px"><div><select id="filtro"><option value="todos">Toda la familia</option>${miembros().map(m => `<option value="${esc(m.id)}" ${S.filtro===m.id?'selected':''}>${esc(m.nombre)}</option>`).join('')}</select></div>
+  <div style="flex:none"><button class="btn sec" data-print>🖨️ Imprimir</button></div></div>`;
+  for (let i = 0; i < 7; i++){
+    const f = ymd(addDays(ini, i));
+    const occs = ocurrencias(f).filter(o => S.filtro === 'todos' || o.personas.includes(S.filtro));
+    h += `<div class="card dia ${f===hoy?'hoy':''}"><h3>${fLarga(f)}${f===hoy?' · hoy':''}</h3>` +
+      (occs.length ? occs.map(o => { const st = o.reg ? o.reg.estado : (o.limite < ahora ? 'venc' : ''); return `<div class="linea"><span class="st ${st}"></span><span class="h">${esc(o.tarea.hora||'')}</span><span class="nm">${esc(o.tarea.nombre)}</span><span class="sub" style="margin:0">${esc(nombres(o.personas)||'—')}</span></div>`; }).join('') : '<div class="sub">Sin tareas</div>') + `</div>`;
+  }
+  return h + `<p class="sub">● verde: validada · ● amarillo: falta el visto bueno · ○ roja: vencida</p>`;
+}
+function imprimir(){
+  const ini = S.semana, quien = S.filtro, m = miembro(quien);
+  let filas = '';
+  for (let i = 0; i < 7; i++){
+    const f = ymd(addDays(ini, i));
+    const occs = ocurrencias(f).filter(o => quien === 'todos' || o.personas.includes(quien));
+    filas += `<tr><th>${fLarga(f)}</th><td>${occs.map(o => `<span class="c">☐ ${esc(o.tarea.hora||'')} — ${esc(o.tarea.nombre)}${quien==='todos'?` (${esc(nombres(o.personas))})`:''}</span>`).join('') || '—'}</td></tr>`;
+  }
+  $('#print').innerHTML = `<h1>Tareas de ${esc(m ? m.nombre : 'la familia')}</h1><p>Semana del ${fLarga(ymd(ini))} al ${fLarga(ymd(addDays(ini,6)))}</p><table>${filas}</table>`;
+  window.print();
+}
+
+// ---------- vista: puntos ----------
+function vPuntos(){
+  const n = new Date(), hoy = hoyStr();
+  const mes = marcador(ymd(new Date(n.getFullYear(), n.getMonth(), 1)), hoy);
+  const sem = marcador(ymd(lunes(n)), hoy);
+  const cent = Number(S.config.centimosPorPunto) || 0;
+  const ranking = hijos().map(m => ({ m, ...mes[m.id] })).sort((a,b) => b.pts - a.pts || (b.ok ? b.antic/b.ok : 0) - (a.ok ? a.antic/a.ok : 0));
+  const medallas = ['👑','🥈','🥉'];
+  let h = `<h2>Premio de ${MESES[n.getMonth()]}</h2>` + ranking.map((x,i) => `<div class="card rank"><span class="pos">${medallas[i]||i+1}</span><span class="dot" style="background:${esc(x.m.color)};width:34px;height:34px;font-size:15px">${esc(x.m.nombre[0])}</span>
+    <span class="nm">${esc(x.m.nombre)}<small>${x.ok} hechas · ${x.no} no cumplidas</small></span><span class="big">${x.pts}</span></div>`).join('');
+  h += `<p class="sub">Si hay empate, gana quien hace las tareas con más antelación.</p>`;
+  h += `<h2>Esta semana (para la paga)</h2><div class="card">` + hijos().map(m => { const p = sem[m.id].pts; return `<div class="linea"><span class="dot" style="background:${esc(m.color)}">${esc(m.nombre[0])}</span><span class="nm">${esc(m.nombre)}</span><b>${p} pts</b>${cent?`<span class="sub" style="margin:0;width:64px;text-align:right">${(Math.max(0,p)*cent/100).toFixed(2).replace('.',',')} €</span>`:''}</div>`; }).join('') + `</div>`;
+  const ult = Object.values(S.registros).filter(r => r.estado==='ok' || r.estado==='no').sort((a,b) => (b.verificadaEn||0) - (a.verificadaEn||0)).slice(0,12);
+  h += `<h2>Últimos movimientos</h2><div class="card">` + (ult.length ? ult.map(r => { const p = puntosDe(r); return `<div class="linea"><span class="st ${r.estado}"></span><span class="nm">${esc(r.nombre)}<div class="sub" style="margin:0">${fCorta(r.fecha)} · ${esc(nombres(r.personas||[]))}</div></span><b style="color:${p<0?'var(--no)':'var(--ok)'}">${p>0?'+':''}${p}</b></div>`; }).join('') : '<div class="sub">Todavía no hay movimientos.</div>') + `</div>`;
+  h += `<p class="sub">Puntos: a tiempo, todos · tarde, la mitad · no cumplida, se restan.</p>`;
+  return h;
+}
+
+// ---------- vista: tareas ----------
+function descAsig(t){
+  if (t.asignacion === 'rotacion'){ const p = parejaDelMes(new Date(), t.grupo); return `Turno ${letra(Number(t.grupo)||0)} · este mes: ${nombres(p)||'—'}`; }
+  if (t.asignacion === 'cada') return `Cada uno la suya: ${nombres(t.personas||[])||'—'}`;
+  return nombres(t.personas||[]) || 'Sin asignar';
+}
+function descFrec(t){
+  if (t.frecuencia === 'semanal') return `Semanal · ${(t.dias||[]).slice().sort().map(d => DIAS[d]).join(', ')||'sin días'}`;
+  if (t.frecuencia === 'mensual') return `Mensual · día ${t.diaMes||1}`;
+  if (t.frecuencia === 'trimestral') return `Trimestral · día ${t.diaMes||1} de ene, abr, jul y oct`;
+  return 'Todos los días';
+}
+function vTareas(){
+  const orden = ['diaria','semanal','mensual','trimestral'];
+  let h = esPadre() ? `<button class="btn acc full" data-tarea="">+ Nueva tarea</button>` : '';
+  for (const f of orden){
+    const ts = S.tareas.filter(t => t.frecuencia === f).sort((a,b) => (a.hora||'').localeCompare(b.hora||''));
+    if (!ts.length) continue;
+    h += `<h2>${{diaria:'Diarias',semanal:'Semanales',mensual:'Mensuales',trimestral:'Trimestrales'}[f]}</h2>` + ts.map(t => `<div class="card lista-t" ${esPadre()?`data-tarea="${esc(t.id)}"`:''}><div class="tarea"><div class="fila"><div class="tit">${esc(t.nombre)}${t.activa===false?' <span class="chip">pausada</span>':''}</div><div class="pts">${Number(t.puntos)||0} pts</div></div></div>
+      <div class="sub">${descFrec(t)} · antes de las ${esc(t.hora||'23:59')}</div><div class="sub">${esc(descAsig(t))}</div></div>`).join('');
+  }
+  if (!S.tareas.length) h += '<div class="card vacio">Todavía no hay tareas.</div>';
+  return h;
+}
+function modalTarea(id){
+  const t = S.tareas.find(x => x.id === id) || { nombre:'', frecuencia:'semanal', dias:[], diaMes:1, hora:'21:00', puntos:2, asignacion:'rotacion', grupo:0, personas:[], activa:true };
+  const nP = Math.max(1, (S.config.rotacion?.parejas||[]).length);
+  abrirModal(`<h2>${id?'Editar tarea':'Nueva tarea'}</h2>
+    <label class="f">Nombre</label><input id="t_nom" value="${esc(t.nombre)}">
+    <div class="row2"><div><label class="f">Frecuencia</label><select id="t_frec">${Object.entries(FREC).map(([k,v]) => `<option value="${k}" ${t.frecuencia===k?'selected':''}>${v}</option>`).join('')}</select></div>
+      <div><label class="f">Hora límite</label><input id="t_hora" type="time" value="${esc(t.hora||'21:00')}"></div></div>
+    <div id="t_dias_w"><label class="f">Qué días</label><div class="dias">${DIAS.map((d,i) => `<label><input type="checkbox" value="${i}" ${(t.dias||[]).includes(i)?'checked':''}>${d}</label>`).join('')}</div></div>
+    <div id="t_dm_w"><label class="f">Día del mes</label><input id="t_dm" type="number" min="1" max="31" value="${Number(t.diaMes)||1}"></div>
+    <label class="f">Puntos</label><input id="t_pts" type="number" min="0" max="50" value="${Number(t.puntos)||0}">
+    <label class="f">Quién la hace</label><select id="t_asig"><option value="rotacion" ${t.asignacion==='rotacion'?'selected':''}>Por turnos mensuales (parejas)</option><option value="fija" ${t.asignacion==='fija'?'selected':''}>Siempre las mismas personas (juntas)</option><option value="cada" ${t.asignacion==='cada'?'selected':''}>Cada persona la suya</option></select>
+    <div id="t_grupo_w"><label class="f">Turno</label><select id="t_grupo">${Array.from({length:nP},(_,i) => `<option value="${i}" ${Number(t.grupo)===i?'selected':''}>Turno ${letra(i)} · este mes: ${esc(nombres(parejaDelMes(new Date(), i))||'—')}</option>`).join('')}</select></div>
+    <div id="t_pers_w"><label class="f">Personas</label><div class="checks">${miembros().map(m => `<label><input type="checkbox" value="${esc(m.id)}" ${(t.personas||[]).includes(m.id)?'checked':''}>${esc(m.nombre)}</label>`).join('')}</div></div>
+    <label class="f"><input type="checkbox" id="t_act" ${t.activa!==false?'checked':''}> Activa</label>
+    <div class="acciones" style="margin-top:18px"><button class="btn acc grande" id="t_ok">Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div>
+    ${id?'<div style="margin-top:14px"><button class="btn no full" id="t_del">Borrar tarea</button></div>':''}`, m => {
+      const vis = () => { const f = $('#t_frec').value, a = $('#t_asig').value;
+        $('#t_dias_w').style.display = f==='semanal' ? '' : 'none';
+        $('#t_dm_w').style.display = (f==='mensual'||f==='trimestral') ? '' : 'none';
+        $('#t_grupo_w').style.display = a==='rotacion' ? '' : 'none';
+        $('#t_pers_w').style.display = a==='rotacion' ? 'none' : ''; };
+      $('#t_frec').onchange = vis; $('#t_asig').onchange = vis; vis();
+      $('#t_ok').onclick = async () => {
+        const data = { nombre: $('#t_nom').value.trim(), frecuencia: $('#t_frec').value, hora: $('#t_hora').value || '23:59',
+          dias: [...m.querySelectorAll('.dias input:checked')].map(x => Number(x.value)), diaMes: Number($('#t_dm').value)||1,
+          puntos: Number($('#t_pts').value)||0, asignacion: $('#t_asig').value, grupo: Number($('#t_grupo').value)||0,
+          personas: [...m.querySelectorAll('#t_pers_w input:checked')].map(x => x.value), activa: $('#t_act').checked };
+        if (!data.nombre){ toast('Ponle un nombre'); return; }
+        if (data.frecuencia==='semanal' && !data.dias.length){ toast('Elige al menos un día'); return; }
+        await setDoc(id ? doc(colFam('tareas'), id) : doc(colFam('tareas')), data);
+        cerrarModal(); toast('Tarea guardada');
+      };
+      if (id) $('#t_del').onclick = async () => { if (!confirm('¿Borrar esta tarea? Los puntos ya ganados se mantienen.')) return; await deleteDoc(doc(colFam('tareas'), id)); cerrarModal(); toast('Tarea borrada'); };
+    });
+}
+
+// ---------- vista: ajustes ----------
+function vAjustes(){
+  const r = S.config.rotacion || {}, cent = Number(S.config.centimosPorPunto)||0;
+  let h = `<div class="card"><div class="linea" style="border:0"><span class="nm">Estás como <b>${esc(yo().nombre)}</b></span><button class="btn sec" data-cambiar>Cambiar</button></div></div>`;
+  h += `<h2>Familia</h2><div class="card">` + miembros().map(m => `<div class="linea"><span class="dot" style="background:${esc(m.color)}">${esc(m.nombre[0])}</span><span class="nm">${esc(m.nombre)}</span><span class="sub" style="margin:0">${m.rol==='padre'?'Padre/madre':'Hijo/a'} · ${m.movil?'con móvil':'sin móvil'}${m.rol==='padre'&&m.pin?' · 🔒':''}</span></div>`).join('') +
+    (esPadre()?'<div style="margin-top:10px"><button class="btn sec full" data-ed="miembros">Editar familia</button></div>':'') + `</div>`;
+  h += `<h2>Turnos mensuales</h2><div class="card">` + (r.parejas||[]).map((p,i) => `<div class="linea"><b style="width:70px">Turno ${letra(i)}</b><span class="nm">este mes: ${esc(nombres(parejaDelMes(new Date(), i))||'—')}</span></div>`).join('') +
+    `<div class="sub">Cada mes, los turnos van pasando a la siguiente pareja.</div>` + (esPadre()?'<div style="margin-top:10px"><button class="btn sec full" data-ed="turnos">Editar parejas</button></div>':'') + `</div>`;
+  h += `<h2>Paga</h2><div class="card"><div class="sub" style="margin:0">${cent?`Cada punto vale ${cent} céntimos.`:'Los puntos todavía no se pasan a euros.'}</div>` + (esPadre()?'<div style="margin-top:10px"><button class="btn sec full" data-ed="paga">Cambiar</button></div>':'') + `</div>`;
+  h += `<h2>Instalar en el iPhone</h2><div class="card sub" style="margin-top:0">Abre esta página en <b>Safari</b> → botón <b>Compartir</b> → <b>Añadir a pantalla de inicio</b>.</div>`;
+  if (esPadre()) h += `<h2>Código familiar</h2><div class="card"><div class="sub" style="margin:0">Para añadir otro móvil, escribe este código al abrir la app:</div><p><b>${esc(S.fam)}</b></p><button class="btn no full" data-salir>Salir de esta familia en este móvil</button></div>`;
+  return h;
+}
+function modalMiembros(){
+  const fila = m => `<div class="miembro" data-id="${esc(m.id||'')}" data-color="${esc(m.color||'')}"><input type="text" class="m_nom" value="${esc(m.nombre||'')}" placeholder="Nombre">
+    <select class="m_rol"><option value="hijo" ${m.rol!=='padre'?'selected':''}>Hijo/a</option><option value="padre" ${m.rol==='padre'?'selected':''}>Padre/madre</option></select><button class="x" data-quitar>×</button>
+    <div class="x2"><label><input type="checkbox" class="m_mov" ${m.movil?'checked':''}> Tiene móvil</label><span>PIN (padres):</span><input type="text" inputmode="numeric" class="m_pin" maxlength="6" value="${esc(m.pin||'')}"></div></div>`;
+  abrirModal(`<h2>Editar familia</h2><div id="mlist">${miembros().map(fila).join('')}</div>
+    <button class="btn sec full" id="m_add">+ Añadir persona</button>
+    <p class="sub">El PIN impide que los hijos entren como padres para validarse tareas.</p>
+    <div class="acciones"><button class="btn acc grande" id="m_ok">Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div>`, m => {
+      m.addEventListener('click', e => { if (e.target.matches('[data-quitar]')) e.target.closest('.miembro').remove(); });
+      $('#m_add').onclick = () => $('#mlist').insertAdjacentHTML('beforeend', fila({rol:'hijo', movil:true}));
+      $('#m_ok').onclick = async () => {
+        const usados = new Set(); const lista = [];
+        [...m.querySelectorAll('.miembro')].forEach((el,i) => {
+          const nombre = el.querySelector('.m_nom').value.trim(); if (!nombre) return;
+          let id = el.dataset.id;
+          if (!id){ const base = nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'') || 'persona'; id = base; let k = 2; while (usados.has(id) || miembro(id)) id = base + k++; }
+          usados.add(id);
+          const rol = el.querySelector('.m_rol').value;
+          lista.push({ id, nombre, rol, movil: el.querySelector('.m_mov').checked, color: el.dataset.color || COLORES[i % COLORES.length], pin: rol==='padre' ? el.querySelector('.m_pin').value.trim() : '' });
+        });
+        if (!lista.some(x => x.rol==='padre')){ toast('Tiene que haber al menos un padre o madre'); return; }
+        await setDoc(refFam(), { miembros: lista }, { merge:true }); cerrarModal(); toast('Familia guardada');
+      };
+    });
+}
+function modalTurnos(){
+  const r = S.config.rotacion || { parejas:[], inicio: hoyStr().slice(0,7) };
+  const opts = sel => `<option value="">—</option>` + miembros().map(m => `<option value="${esc(m.id)}" ${sel===m.id?'selected':''}>${esc(m.nombre)}</option>`).join('');
+  const fila = (p,i) => `<div class="pareja"><span>Turno ${letra(i)}</span><select>${opts(p.ids?.[0])}</select><select>${opts(p.ids?.[1])}</select><button class="x" data-quitar>×</button></div>`;
+  abrirModal(`<h2>Parejas por turnos</h2><p class="sub">En el mes de inicio, el Turno A hace las tareas del turno A. Al mes siguiente se cambian.</p>
+    <div id="plist">${(r.parejas||[]).map(fila).join('')}</div><button class="btn sec full" id="p_add">+ Añadir pareja</button>
+    <label class="f">Mes de inicio</label><input id="p_ini" type="month" value="${esc(r.inicio||hoyStr().slice(0,7))}">
+    <div class="acciones" style="margin-top:16px"><button class="btn acc grande" id="p_ok">Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div>`, m => {
+      const renum = () => m.querySelectorAll('.pareja > span').forEach((s,i) => s.textContent = 'Turno ' + letra(i));
+      m.addEventListener('click', e => { if (e.target.matches('[data-quitar]')){ e.target.closest('.pareja').remove(); renum(); } });
+      $('#p_add').onclick = () => { $('#plist').insertAdjacentHTML('beforeend', fila({}, m.querySelectorAll('.pareja').length)); };
+      $('#p_ok').onclick = async () => {
+        const parejas = [...m.querySelectorAll('.pareja')].map(el => ({ ids: [...el.querySelectorAll('select')].map(s => s.value).filter(Boolean) })).filter(p => p.ids.length);
+        await setDoc(refFam(), { rotacion: { parejas, inicio: $('#p_ini').value || hoyStr().slice(0,7) } }, { merge:true }); cerrarModal(); toast('Turnos guardados');
+      };
+    });
+}
+function modalPaga(){
+  abrirModal(`<h2>Paga</h2><label class="f">Céntimos por punto (0 = no mostrar euros)</label><input id="c_c" type="number" min="0" max="500" value="${Number(S.config.centimosPorPunto)||0}">
+    <div class="acciones" style="margin-top:16px"><button class="btn acc grande" id="c_ok">Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div>`, () => {
+      $('#c_ok').onclick = async () => { await setDoc(refFam(), { centimosPorPunto: Number($('#c_c').value)||0 }, { merge:true }); cerrarModal(); toast('Guardado'); };
+    });
+}
+
+// ---------- modal ----------
+function abrirModal(html, onMount){ const m = $('#modal'); m.innerHTML = `<div class="sheet">${html}</div>`; m.classList.remove('hidden'); onMount?.(m.firstElementChild); }
+function cerrarModal(){ const m = $('#modal'); m.classList.add('hidden'); m.innerHTML = ''; }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.matches('[data-cerrar]')) cerrarModal(); });
+
+// ---------- clics ----------
+document.addEventListener('click', async e => {
+  const el = e.target.closest('button,[data-tab],[data-tarea]'); if (!el || el.closest('#modal')) return;
+  try{
+    if (el.dataset.quien){ elegirYo(el.dataset.quien); return; }
+    if ('quienTodos' in el.dataset){ pantallaQuien(true); return; }
+    if (el.dataset.tab){ S.tab = el.dataset.tab; render(); scrollTo(0,0); return; }
+    if (el.dataset.a){ const o = S.occ[el.dataset.k]; if (!o) return; el.disabled = true;
+      if (el.dataset.a === 'undo') await deshacer(o); else await marcar(o, el.dataset.a); return; }
+    if (el.dataset.sem){ S.semana = addDays(S.semana, 7*Number(el.dataset.sem)); render(); return; }
+    if ('print' in el.dataset){ imprimir(); return; }
+    if ('tarea' in el.dataset){ modalTarea(el.dataset.tarea); return; }
+    if ('cambiar' in el.dataset){ S.yo = null; ls.del('yo'); render(); return; }
+    if ('salir' in el.dataset){ if (confirm('¿Quitar la familia de este móvil? Los datos no se borran.')) salirFamilia(); return; }
+    if (el.dataset.ed === 'miembros') modalMiembros();
+    if (el.dataset.ed === 'turnos') modalTurnos();
+    if (el.dataset.ed === 'paga') modalPaga();
+  }catch(err){ toast('Algo falló: ' + (err.code || err.message)); el.disabled = false; }
+});
+document.addEventListener('change', e => { if (e.target.id === 'filtro'){ S.filtro = e.target.value; render(); } });
+// Al volver a la app (desde segundo plano) refresca "vencidas" y la fecha de hoy
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+setInterval(() => { if (!document.hidden && $('#modal').classList.contains('hidden')) render(); }, 60000);
+</script>
+</body>
+</html>

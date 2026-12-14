@@ -104,6 +104,32 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
   #print th{width:110px;background:#f3f3f3}
   #print .c{display:block;margin:3px 0}
 }
+.seg{display:flex;background:#EDE6DC;border-radius:10px;padding:3px;gap:3px;flex:1}
+.seg button{flex:1;border:0;background:none;padding:7px 6px;border-radius:8px;font:inherit;font-size:14px;font-weight:600;color:#6d655d;cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.controles{display:flex;gap:8px;margin-bottom:10px}
+.mes{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mes .cab{text-align:center;font-size:12px;color:var(--muted);font-weight:600;padding:2px 0}
+.mes .c{background:#fff;border:1px solid var(--line);border-radius:10px;min-height:52px;padding:4px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.mes .c.fuera{opacity:.35}
+.mes .c.hoy{border-color:var(--acc);border-width:2px}
+.mes .c.sel{background:#FCE9DE}
+.mes .c .num{font-weight:600}
+.mes .c .cnt{font-size:11px;border-radius:8px;padding:0 6px;background:#F1EBE3;color:#5c544d}
+.mes .c .cnt.ok{background:#E2F1E7;color:var(--ok)}.mes .c .cnt.venc{background:#FBE4E1;color:var(--no)}
+.zona-h{display:flex;align-items:center;gap:10px;cursor:pointer}
+.zona-h .em{font-size:26px}
+.zona-h .nm{flex:1;font-weight:700;font-size:17px}
+.sublista{margin:4px 0 0 0}
+.sub-t{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.sub-t .nm{flex:1}
+.etq{font-size:11px;border-radius:8px;padding:2px 7px;font-weight:600;white-space:nowrap}
+.etq.diaria{background:#E3ECFA;color:#3A64A8}.etq.semanal{background:#E2F1E7;color:#2F7A4C}.etq.mensual{background:#F4E4F0;color:#94407D}.etq.trimestral{background:#FBF0D7;color:#9a6c07}
+.zchip{font-size:12px;color:var(--muted)}
+.blk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin-top:10px}
+.herencia{display:flex;align-items:center;gap:8px;font-size:14px;margin:12px 0 0}
+.herencia input{width:auto}
+.btn.mini{padding:6px 10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -138,6 +164,8 @@ const DIAS_L = ['lunes','martes','miércoles','jueves','viernes','sábado','domi
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const COLORES = ['#E0703A','#B5559C','#3E8E5E','#4A7BC8','#D4A017','#6B5BD6','#2A9D9F','#C8463D'];
 const FREC = {diaria:'Diaria',semanal:'Semanal',mensual:'Mensual',trimestral:'Trimestral'};
+const MODOS = {juntos:'Todos juntos', turnos:'Se turnan', cada:'Cada uno la suya'};
+const PIN_DEFECTO = '3333';
 const pad = n => String(n).padStart(2,'0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
@@ -145,59 +173,84 @@ const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); retu
 const wdIdx = d => (d.getDay()+6)%7;
 const lunes = d => addDays(new Date(d.getFullYear(),d.getMonth(),d.getDate()), -wdIdx(d));
 const hoyStr = () => ymd(new Date());
+const mod = (a,n) => ((a % n) + n) % n;
 const limiteDe = (fecha,hora) => { const d = parse(fecha); const [h,m] = (hora||'23:59').split(':').map(Number); d.setHours(h||0,m||0,0,0); return d.getTime(); };
 const fCorta = s => { const d = parse(s); return `${DIAS_L[wdIdx(d)].slice(0,3)} ${d.getDate()}`; };
 const fLarga = s => { const d = parse(s); const t = `${DIAS_L[wdIdx(d)]} ${d.getDate()} de ${MESES[d.getMonth()]}`; return t[0].toUpperCase() + t.slice(1); };
-const letra = i => String.fromCharCode(65+i);
-function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('v'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('v'),1800); }
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('v'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('v'),2000); }
 
 // ---------- estado ----------
-const S = { fam: ls.get('fam'), yo: ls.get('yo'), config:null, tareas:[], registros:{}, cargado:{c:false,t:false,r:false},
-  tab:'hoy', semana: lunes(new Date()), filtro: 'todos', occ:{}, unsub:[], error:'' };
+const S = { fam: ls.get('fam'), yo: ls.get('yo'), config:null, zonas:[], tareas:[], registros:{}, cambios:[],
+  cargado:{c:false,z:false,t:false,r:false,x:false}, tab:'hoy', semana: lunes(new Date()), mes: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+  diaSel: hoyStr(), modoCal:'semana', solo:false, filtro:'todos', occ:{}, unsub:[], error:'', migrando:false };
 
 const miembros = () => S.config?.miembros || [];
 const miembro = id => miembros().find(m => m.id === id);
+const esAdminM = m => m && (m.rol === 'admin' || m.rol === 'padre');
 const yo = () => miembro(S.yo);
-const esPadre = () => yo()?.rol === 'padre';
-const hijos = () => miembros().filter(m => m.rol !== 'padre');
-const nombres = ids => ids.map(id => miembro(id)?.nombre).filter(Boolean).join(' y ');
+const esAdmin = () => esAdminM(yo());
+const hijos = () => miembros().filter(m => !esAdminM(m));
+const nombres = ids => ids.map(id => miembro(id)?.nombre).filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1');
+const zonasOrd = () => S.zonas.slice().sort((a,b) => (a.orden??99) - (b.orden??99) || a.nombre.localeCompare(b.nombre));
+const zona = id => S.zonas.find(z => z.id === id);
 
-// ---------- calendario de tareas ----------
-function parejaDelMes(d, grupo){
-  const r = S.config?.rotacion; const ps = (r?.parejas || []).map(p => (p.ids||[]).filter(miembro)).filter(p => p.length);
-  if (!ps.length) return [];
-  const [iy,im] = (r.inicio || hoyStr().slice(0,7)).split('-').map(Number);
-  const n = ps.length;
-  const i = ((((d.getFullYear()*12 + d.getMonth()) - (iy*12 + im-1) + Number(grupo||0)) % n) + n) % n;
-  return ps[i];
+// ---------- reglas de reparto ----------
+function efectiva(t){
+  const z = zona(t.zonaId) || { nombre:'Sin zona', emoji:'📌' };
+  const f = t.heredaFrec === false ? t : z;
+  const p = t.heredaPers === false ? t : z;
+  const creada = ymd(new Date(S.config?.creada || Date.now()));
+  return { ...t, zona:z, frecuencia: f.frecuencia || 'diaria', dias: f.dias || [], diaMes: Number(f.diaMes) || 1,
+    hora: t.hora || z.hora || '23:59', personas: (p.personas || []).filter(miembro), modo: p.modo || 'juntos',
+    cadaN: Math.max(1, Number(p.cadaN) || 1), inicioRot: p.inicioRot || creada };
 }
-function occ(t, fecha, personas, slot){
-  const key = `${t.id}_${fecha}_${slot}`;
-  return { key, tarea:t, fecha, personas, reg:S.registros[key], limite: limiteDe(fecha, t.hora) };
+function tocaEl(e, d){
+  const wd = wdIdx(d), dia = d.getDate(), ultimo = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  const dm = Math.min(e.diaMes, ultimo);
+  if (e.frecuencia === 'diaria') return true;
+  if (e.frecuencia === 'semanal') return e.dias.includes(wd);
+  if (e.frecuencia === 'mensual') return dia === dm;
+  if (e.frecuencia === 'trimestral') return d.getMonth() % 3 === 0 && dia === dm;
+  return false;
 }
+// Número de veces que ha tocado la tarea desde el inicio del turno (sirve para saber a quién le toca)
+function vecesDesde(e, d){
+  const a = parse(e.inicioRot);
+  const dd = Math.round((d - a) / 86400000);
+  const meses = (d.getFullYear()*12 + d.getMonth()) - (a.getFullYear()*12 + a.getMonth());
+  if (e.frecuencia === 'diaria') return dd;
+  if (e.frecuencia === 'mensual') return meses;
+  if (e.frecuencia === 'trimestral') return Math.floor(meses / 3);
+  const n = e.dias.length || 1, w = Math.floor(dd / 7); let c = w * n;
+  for (let x = addDays(a, w*7); x < d; x = addDays(x, 1)) if (e.dias.includes(wdIdx(x))) c++;
+  return c;
+}
+function turnoDe(e, d){ return e.personas.length ? e.personas[mod(Math.floor(vecesDesde(e, d) / e.cadaN), e.personas.length)] : null; }
+function cambioAprobado(key){ return S.cambios.find(c => c.key === key && c.estado === 'aprobado'); }
+
 function ocurrencias(fecha){
-  const d = parse(fecha), wd = wdIdx(d), dia = d.getDate();
-  const ultimo = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
   const out = [];
   if (S.config?.creada && fecha < ymd(new Date(S.config.creada))) return out;
+  const d = parse(fecha);
   for (const t of S.tareas){
     if (t.activa === false) continue;
-    const dm = Math.min(Number(t.diaMes)||1, ultimo);
-    let toca = false;
-    if (t.frecuencia === 'diaria') toca = true;
-    else if (t.frecuencia === 'semanal') toca = (t.dias||[]).includes(wd);
-    else if (t.frecuencia === 'mensual') toca = dia === dm;
-    else if (t.frecuencia === 'trimestral') toca = d.getMonth()%3 === 0 && dia === dm;
-    if (!toca) continue;
-    const personas = t.asignacion === 'rotacion' ? parejaDelMes(d, t.grupo) : (t.personas||[]).filter(miembro);
-    if (t.asignacion === 'cada') personas.forEach(p => out.push(occ(t, fecha, [p], p)));
-    else out.push(occ(t, fecha, personas, 'g'));
+    const e = efectiva(t);
+    if (e.zona.activa === false || !tocaEl(e, d)) continue;
+    const mk = (ps, slot) => {
+      const key = `${t.id}_${fecha}_${slot}`;
+      const cx = cambioAprobado(key);
+      out.push({ key, tarea:e, fecha, personas: cx ? cx.a : ps, cambiada: !!cx, reg: S.registros[key], limite: limiteDe(fecha, e.hora) });
+    };
+    if (e.modo === 'cada') e.personas.forEach(p => mk([p], p));
+    else if (e.modo === 'turnos') { const p = turnoDe(e, d); mk(p ? [p] : [], 'g'); }
+    else mk(e.personas, 'g');
   }
-  return out.sort((a,b) => (a.tarea.hora||'99').localeCompare(b.tarea.hora||'99'));
+  return out.sort((a,b) => (a.tarea.zona.orden??99) - (b.tarea.zona.orden??99) || (a.tarea.orden??99) - (b.tarea.orden??99) || a.tarea.hora.localeCompare(b.tarea.hora));
 }
 function occDeRegistro(key, r){
-  const t = S.tareas.find(x => x.id === r.tareaId) || { id:r.tareaId, nombre:r.nombre, puntos:r.puntosBase, hora:'' };
-  return { key, tarea:t, fecha:r.fecha, personas:r.personas||[], reg:r, limite:r.limite };
+  const t = S.tareas.find(x => x.id === r.tareaId);
+  const e = t ? efectiva(t) : { id:r.tareaId, nombre:r.nombre, puntos:r.puntosBase, hora:'', zona:{ nombre:'', emoji:'📌' } };
+  return { key, tarea:e, fecha:r.fecha, personas:r.personas||[], reg:r, limite:r.limite };
 }
 
 // ---------- puntos ----------
@@ -229,7 +282,7 @@ const colFam = n => collection(db, 'familias', S.fam, n);
 
 async function marcar(o, estado){
   const prev = o.reg;
-  const data = { tareaId:o.tarea.id, nombre:o.tarea.nombre, fecha:o.fecha, personas:o.personas, limite:o.limite,
+  const data = { tareaId:o.tarea.id, nombre:o.tarea.nombre, zona:o.tarea.zona?.nombre||'', fecha:o.fecha, personas:o.personas, limite:o.limite,
                  puntosBase: Number(prev?.puntosBase ?? o.tarea.puntos) || 0, estado };
   if (!prev?.hechaEn && estado !== 'no'){ data.hechaEn = Date.now(); data.hechaPor = S.yo; }
   if (estado === 'ok' || estado === 'no'){ data.verificadaPor = S.yo; data.verificadaEn = Date.now(); }
@@ -252,15 +305,15 @@ function suscribir(){
     if (!s.exists()){ salirFamilia(); return; }
     S.config = s.data(); S.cargado.c = true; render();
   }, onErr));
-  S.unsub.push(onSnapshot(colFam('tareas'), qs => {
-    S.tareas = qs.docs.map(d => ({ id:d.id, ...d.data() })); S.cargado.t = true; render();
-  }, onErr));
+  S.unsub.push(onSnapshot(colFam('zonas'), qs => { S.zonas = qs.docs.map(d => ({ id:d.id, ...d.data() })); S.cargado.z = true; render(); }, onErr));
+  S.unsub.push(onSnapshot(colFam('tareas'), qs => { S.tareas = qs.docs.map(d => ({ id:d.id, ...d.data() })); S.cargado.t = true; render(); }, onErr));
+  S.unsub.push(onSnapshot(colFam('cambios'), qs => { S.cambios = qs.docs.map(d => ({ id:d.id, ...d.data() })); S.cargado.x = true; render(); }, onErr));
   const n = new Date(); const desde = ymd(new Date(n.getFullYear(), n.getMonth()-3, 1));
   S.unsub.push(onSnapshot(query(colFam('registros'), where('fecha','>=',desde)), qs => {
     const r = {}; qs.forEach(d => r[d.id] = d.data()); S.registros = r; S.cargado.r = true; render();
   }, onErr));
 }
-function salirFamilia(){ S.unsub.forEach(f => f()); S.unsub = []; ls.del('fam'); ls.del('yo'); S.fam = null; S.yo = null; S.config = null; pantallaCodigo(); }
+function salirFamilia(){ S.unsub.forEach(f => f()); S.unsub = []; ls.del('fam'); ls.del('yo'); S.fam = null; S.yo = null; S.config = null; Object.keys(S.cargado).forEach(k => S.cargado[k] = false); pantallaCodigo(); }
 
 // ---------- pantalla: código familiar ----------
 function pantallaCodigo(){
@@ -282,66 +335,103 @@ function pantallaCodigo(){
   };
 }
 
+// ---------- datos iniciales (zonas y tareas) ----------
+const HIJOS0 = ['belen','clara','rosa','santiago'];
+const ZONAS0 = [
+  { id:'cocina', nombre:'Cocina', emoji:'🍳', orden:1, frecuencia:'diaria', dias:[], diaMes:1, hora:'22:00', personas:['clara','santiago'], modo:'juntos', cadaN:1 },
+  { id:'banos', nombre:'Baños', emoji:'🛁', orden:2, frecuencia:'semanal', dias:[5], diaMes:1, hora:'13:00', personas:['belen','rosa'], modo:'turnos', cadaN:1 },
+  { id:'colada', nombre:'Colada', emoji:'🧺', orden:3, frecuencia:'semanal', dias:[0,3], diaMes:1, hora:'21:00', personas:['belen','clara'], modo:'turnos', cadaN:1 },
+  { id:'habitacion', nombre:'Habitación', emoji:'🛏️', orden:4, frecuencia:'diaria', dias:[], diaMes:1, hora:'21:00', personas:HIJOS0, modo:'cada', cadaN:1 },
+  { id:'casa', nombre:'Casa en general', emoji:'🏠', orden:5, frecuencia:'diaria', dias:[], diaMes:1, hora:'21:00', personas:[], modo:'juntos', cadaN:1 },
+];
+const propia = (personas, modo='juntos', cadaN=1) => ({ heredaPers:false, personas, modo, cadaN });
+const frecPropia = (frecuencia, dias=[]) => ({ heredaFrec:false, frecuencia, dias, diaMes:1 });
+const TAREAS0 = [
+  { id:'cocina-quitar-lavaplatos', zonaId:'cocina', orden:1, nombre:'Quitar el lavaplatos', puntos:1, hora:'14:00', ...propia(['santiago']) },
+  { id:'cocina-poner-lavaplatos', zonaId:'cocina', orden:2, nombre:'Poner el lavaplatos', puntos:2, hora:'', ...propia(['clara']) },
+  { id:'cocina-limpiar-bancada', zonaId:'cocina', orden:3, nombre:'Limpiar la bancada', puntos:2, hora:'', ...propia(['clara']) },
+  { id:'cocina-barrer', zonaId:'cocina', orden:4, nombre:'Barrer', puntos:1, hora:'', ...propia(['clara']) },
+  { id:'banos-limpiar-pila', zonaId:'banos', orden:1, nombre:'Limpiar la pila', puntos:2, hora:'' },
+  { id:'banos-limpiar-wc', zonaId:'banos', orden:2, nombre:'Limpiar el WC', puntos:3, hora:'' },
+  { id:'banos-barrer', zonaId:'banos', orden:3, nombre:'Barrer', puntos:1, hora:'' },
+  { id:'banos-cristales', zonaId:'banos', orden:4, nombre:'Cristales', puntos:2, hora:'' },
+  { id:'colada-poner-lavadora', zonaId:'colada', orden:1, nombre:'Poner la lavadora', puntos:2, hora:'' },
+  { id:'colada-doblar', zonaId:'colada', orden:2, nombre:'Doblar la ropa', puntos:2, hora:'' },
+  { id:'colada-vaciar-cesto', zonaId:'colada', orden:3, nombre:'Vaciar el cesto de la ropa sucia', puntos:1, hora:'20:00' },
+  { id:'habitacion-ordenar', zonaId:'habitacion', orden:1, nombre:'Ordenar la habitación', puntos:1, hora:'' },
+  { id:'casa-pan', zonaId:'casa', orden:1, nombre:'Ir a por el pan', puntos:1, hora:'13:00', ...propia(['belen','clara'], 'turnos', 1) },
+  { id:'casa-dyson', zonaId:'casa', orden:2, nombre:'Pasar la Dyson', puntos:3, hora:'20:00', ...frecPropia('semanal',[2,5]), ...propia(['rosa','santiago'], 'turnos', 1) },
+  { id:'casa-nevera', zonaId:'casa', orden:3, nombre:'Revisar la nevera', puntos:2, hora:'', ...frecPropia('semanal',[6]), ...propia(['belen']) },
+  { id:'casa-ducharse', zonaId:'casa', orden:4, nombre:'Ducharse a su hora', puntos:1, hora:'21:30', ...propia([]) },
+];
+function sembrar(b, code){
+  const hoy = hoyStr();
+  ZONAS0.forEach(({id, ...z}) => b.set(doc(db,'familias',code,'zonas',id), { ...z, inicioRot: hoy, activa:true }));
+  TAREAS0.forEach(({id, ...t}) => b.set(doc(db,'familias',code,'tareas',id), { heredaFrec:true, heredaPers:true, ...t, ...(t.heredaPers===false ? { inicioRot: hoy } : {}), activa:true }));
+}
 async function crearFamilia(code){
   const b = writeBatch(db);
   b.set(doc(db,'familias',code), {
-    creada: Date.now(), centimosPorPunto: 0,
+    creada: Date.now(), centimosPorPunto: 0, version: 2,
     miembros: [
-      {id:'haydan', nombre:'Haydan', rol:'padre', movil:true, color:COLORES[0], pin:''},
-      {id:'mama', nombre:'Mamá', rol:'padre', movil:true, color:COLORES[1], pin:''},
+      {id:'haydan', nombre:'Haydan', rol:'admin', movil:true, color:COLORES[0], pin:PIN_DEFECTO},
+      {id:'mama', nombre:'Mamá', rol:'admin', movil:true, color:COLORES[1], pin:PIN_DEFECTO},
       {id:'belen', nombre:'Belén', rol:'hijo', movil:true, color:COLORES[2]},
       {id:'clara', nombre:'Clara', rol:'hijo', movil:true, color:COLORES[3]},
       {id:'rosa', nombre:'Rosa', rol:'hijo', movil:false, color:COLORES[4]},
       {id:'santiago', nombre:'Santiago', rol:'hijo', movil:false, color:COLORES[5]},
-    ],
-    rotacion: { inicio: hoyStr().slice(0,7), parejas: [ {ids:['clara','rosa']}, {ids:['belen','santiago']} ] }
+    ]
   });
-  const T = [
-    ['Lavaplatos','diaria',[],'22:00',2,'rotacion',0,[]],
-    ['Limpiar cocina','diaria',[],'22:00',2,'rotacion',1,[]],
-    ['Ordenar la habitación','diaria',[],'21:00',1,'cada',0,['belen','clara','rosa','santiago']],
-    ['Ir a por el pan','diaria',[],'13:00',1,'rotacion',0,[]],
-    ['Ducharse a su hora','diaria',[],'21:30',1,'fija',0,[]],
-    ['Vaciar el cesto de la ropa sucia','semanal',[0,3],'20:00',1,'rotacion',1,[]],
-    ['Poner lavadora y doblar ropa','semanal',[1,4],'21:00',3,'rotacion',0,[]],
-    ['Pasar la Dyson','semanal',[2,5],'20:00',3,'rotacion',1,[]],
-    ['Limpiar baños','semanal',[5],'13:00',5,'rotacion',0,[]],
-    ['Revisar la nevera','semanal',[6],'21:00',2,'rotacion',1,[]],
-  ];
-  T.forEach(([nombre,frecuencia,dias,hora,puntos,asignacion,grupo,personas]) =>
-    b.set(doc(collection(db,'familias',code,'tareas')), {nombre,frecuencia,dias,diaMes:1,hora,puntos,asignacion,grupo,personas,activa:true}));
+  sembrar(b, code);
   await b.commit();
+}
+// Pasa una familia creada con la versión 1 al nuevo sistema de zonas
+async function migrarV2(){
+  if (S.migrando) return; S.migrando = true;
+  try{
+    const b = writeBatch(db);
+    const nuevos = new Set(TAREAS0.map(t => t.id));
+    S.tareas.forEach(t => { if (!nuevos.has(t.id)) b.delete(doc(colFam('tareas'), t.id)); });
+    sembrar(b, S.fam);
+    const ms = miembros().map(m => esAdminM(m) ? { ...m, rol:'admin', pin: m.pin || PIN_DEFECTO } : m);
+    b.set(refFam(), { version:2, miembros: ms }, { merge:true });
+    await b.commit();
+    toast('App actualizada a la versión 2');
+  }catch(e){ S.migrando = false; toast('No se pudo actualizar: ' + (e.code||e.message)); }
 }
 
 // ---------- pantalla: ¿quién eres? ----------
 function pantallaQuien(todos){
   const lista = miembros().filter(m => todos || m.movil);
   $('#app').innerHTML = `<div class="centro"><h1>¿Quién eres?</h1><p class="sub">Elige tu nombre. Este móvil lo recordará.</p></div>
-  <div class="quien">${lista.map(m => `<button data-quien="${esc(m.id)}"><span class="dot" style="background:${esc(m.color)}">${esc(m.nombre[0]||'?')}</span>${esc(m.nombre)}</button>`).join('')}</div>
+  <div class="quien">${lista.map(m => `<button data-quien="${esc(m.id)}"><span class="dot" style="background:${esc(m.color)}">${esc(m.nombre[0]||'?')}</span>${esc(m.nombre)}${esAdminM(m)?'<span class="sub" style="margin:0">Administrador</span>':''}</button>`).join('')}</div>
   ${todos?'':'<p class="centro"><button class="btn sec" data-quien-todos>Ver a todos</button></p>'}`;
 }
 function elegirYo(id){
   const m = miembro(id); if (!m) return;
-  if (m.rol === 'padre' && m.pin){ const p = prompt(`PIN de ${m.nombre}`); if (p !== m.pin){ if (p !== null) toast('PIN incorrecto'); return; } }
+  if (esAdminM(m)){ const p = prompt(`Código de administrador de ${m.nombre}`); if (p === null) return; if (p.trim() !== (m.pin || PIN_DEFECTO)){ toast('Código incorrecto'); return; } }
   S.yo = id; ls.set('yo', id); S.tab = 'hoy'; render();
 }
 
 // ---------- render principal ----------
 function render(){
-  if (!S.cargado.c || !S.cargado.t || !S.cargado.r) return;
+  if (Object.values(S.cargado).some(v => !v)) return;
+  if ((S.config.version || 1) < 2){ $('#app').innerHTML = '<div class="centro">Actualizando la app…</div>'; migrarV2(); return; }
   if (!yo()) return pantallaQuien(false);
   S.occ = {};
   const y = yo();
-  const pend = esPadre() ? Object.values(S.registros).filter(r => r.estado === 'hecha').length : 0;
-  const tabs = [['hoy','🏠','Hoy'],['semana','📅','Semana'],['puntos','⭐','Puntos'],['tareas','📋','Tareas'],['ajustes','⚙️','Ajustes']];
-  const vistas = { hoy:vHoy, semana:vSemana, puntos:vPuntos, tareas:vTareas, ajustes:vAjustes };
-  $('#app').innerHTML = `<header><h1>${{hoy:'Hoy',semana:'Semana',puntos:'Puntos',tareas:'Tareas',ajustes:'Ajustes'}[S.tab]}</h1>
-    <div class="yo" data-tab="ajustes"><span class="dot" style="background:${esc(y.color)}">${esc(y.nombre[0])}</span>${esc(y.nombre)}</div></header>
+  const pend = esAdmin() ? Object.values(S.registros).filter(r => r.estado === 'hecha').length + S.cambios.filter(c => c.estado === 'pendiente').length : 0;
+  const tabs = [['hoy','🏠','Hoy'],['cal','📅','Calendario'],['puntos','⭐','Puntos'],['tareas','📋','Tareas'],['ajustes','⚙️','Ajustes']];
+  const vistas = { hoy:vHoy, cal:vCal, puntos:vPuntos, tareas:vTareas, ajustes:vAjustes };
+  const titulos = { hoy:'Hoy', cal:'Calendario', puntos:'Puntos', tareas:'Tareas', ajustes:'Ajustes' };
+  $('#app').innerHTML = `<header><h1>${titulos[S.tab]}</h1>
+    <div class="yo" data-tab="ajustes"><span class="dot" style="background:${esc(y.color)}">${esc(y.nombre[0])}</span>${esc(y.nombre)}${esAdminM(y)?' 🔑':''}</div></header>
     ${vistas[S.tab]()}
     <nav>${tabs.map(([k,i,t]) => `<button data-tab="${k}" class="${S.tab===k?'on':''}"><span>${i}</span>${t}${k==='hoy'&&pend?`<i class="badge">${pend}</i>`:''}</button>`).join('')}</nav>`;
 }
 
 const personasHTML = ids => ids.length ? ids.map(id => { const m = miembro(id); return m ? `<span class="per"><span class="dot" style="background:${esc(m.color)}">${esc(m.nombre[0])}</span>${esc(m.nombre)}</span>` : ''; }).join('') : '<span class="chip rojo">Sin asignar</span>';
+const etq = f => `<span class="etq ${esc(f)}">${esc(FREC[f]||f)}</span>`;
 
 function chipEstado(o){
   const r = o.reg;
@@ -355,18 +445,55 @@ function chipEstado(o){
 function tarjeta(o){
   S.occ[o.key] = o;
   const r = o.reg, k = esc(o.key), mio = o.personas.includes(S.yo);
+  const pedido = S.cambios.some(c => c.key === o.key && c.estado === 'pendiente');
   let b = '';
-  if (esPadre()){
+  if (esAdmin()){
     if (!r){ b = `<button class="btn ok" data-a="ok" data-k="${k}">✓ Hecha</button>`; if (o.limite < Date.now()) b += `<button class="btn no" data-a="no" data-k="${k}">✗ No cumplida</button>`; }
     else if (r.estado === 'hecha') b = `<button class="btn ok" data-a="ok" data-k="${k}">✓ Bien hecha</button><button class="btn no" data-a="no" data-k="${k}">✗ No vale</button>`;
     else b = `<button class="btn sec" data-a="undo" data-k="${k}">Deshacer</button>`;
   } else if (mio){
-    if (!r) b = `<button class="btn ok grande" data-a="hecha" data-k="${k}">¡Hecha!</button>`;
+    if (!r){ b = `<button class="btn ok grande" data-a="hecha" data-k="${k}">¡Hecha!</button>`; if (!pedido && o.limite > Date.now()) b += `<button class="btn sec" data-a="cambio" data-k="${k}">🔄 Cambiar</button>`; }
     else if (r.estado === 'hecha') b = `<button class="btn sec" data-a="undo" data-k="${k}">Deshacer</button>`;
   }
-  return `<div class="card tarea ${r && r.estado!=='hecha'?'done':''}"><div class="fila"><div class="tit">${esc(o.tarea.nombre)}</div><div class="pts">${Number(o.tarea.puntos)||0} pts</div></div>
-    <div class="meta">${o.fecha!==hoyStr()?`<span class="fecha">${fCorta(o.fecha)}</span>`:''}${chipEstado(o)}${personasHTML(o.personas)}</div>
+  const z = o.tarea.zona || {};
+  return `<div class="card tarea ${r && r.estado!=='hecha'?'done':''}"><div class="zchip">${esc(z.emoji||'')} ${esc(z.nombre||'')}</div><div class="fila"><div class="tit">${esc(o.tarea.nombre)}</div><div class="pts">${Number(o.tarea.puntos)||0} pts</div></div>
+    <div class="meta">${o.fecha!==hoyStr()?`<span class="fecha">${fCorta(o.fecha)}</span>`:''}${chipEstado(o)}${personasHTML(o.personas)}${o.cambiada?'<span class="chip">🔄 cambiada</span>':''}${pedido?'<span class="chip ambar">🔄 cambio pedido</span>':''}</div>
     ${b?`<div class="acciones">${b}</div>`:''}</div>`;
+}
+
+// ---------- solicitudes de cambio ----------
+function modalCambio(o){
+  const otros = miembros().filter(m => m.id !== S.yo);
+  abrirModal(`<h2>Pedir un cambio</h2>
+    <div class="card" style="margin:0"><div class="zchip">${esc(o.tarea.zona?.emoji||'')} ${esc(o.tarea.zona?.nombre||'')}</div><div class="tit">${esc(o.tarea.nombre)}</div><div class="sub">${fLarga(o.fecha)} · antes de las ${esc(o.tarea.hora)}</div></div>
+    <label class="f">¿Quién te la podría hacer?</label><select id="cx_a"><option value="">Que decidan los administradores</option>${otros.map(m => `<option value="${esc(m.id)}">${esc(m.nombre)}</option>`).join('')}</select>
+    <label class="f">¿Por qué? (opcional)</label><input id="cx_m" maxlength="140" placeholder="p. ej. tengo entreno hasta tarde">
+    <p class="sub">Se cambia solo ese día. Un administrador tiene que aprobarlo.</p>
+    <div class="acciones"><button class="btn acc grande" id="cx_ok">Enviar petición</button><button class="btn sec" data-cerrar>Cancelar</button></div>`, () => {
+      $('#cx_ok').onclick = async () => {
+        await setDoc(doc(colFam('cambios')), { key:o.key, tareaId:o.tarea.id, nombre:o.tarea.nombre, zona:o.tarea.zona?.nombre||'', fecha:o.fecha, de:o.personas,
+          solicita:S.yo, propone:$('#cx_a').value, motivo:$('#cx_m').value.trim(), estado:'pendiente', creado:Date.now() });
+        cerrarModal(); toast('Petición enviada');
+      };
+    });
+}
+function tarjetaCambio(c){
+  const sol = miembro(c.solicita)?.nombre || '—', prop = miembro(c.propone)?.nombre;
+  const opts = miembros().filter(m => m.id !== c.solicita).map(m => `<option value="${esc(m.id)}" ${m.id===c.propone?'selected':''}>${esc(m.nombre)}</option>`).join('');
+  return `<div class="card"><div class="zchip">🔄 ${esc(c.zona)} · ${fLarga(c.fecha)}</div><div class="tit">${esc(c.nombre)}</div>
+    <div class="sub"><b>${esc(sol)}</b> pide cambiarla${prop?` con <b>${esc(prop)}</b>`:''}${c.motivo?`: «${esc(c.motivo)}»`:''}</div>
+    <div class="row2" style="margin-top:10px;align-items:center"><div><select data-cxsel="${esc(c.id)}">${c.propone?'':'<option value="">¿Quién la hace?</option>'}${opts}</select></div></div>
+    <div class="acciones"><button class="btn ok" data-cx="ok" data-id="${esc(c.id)}">✓ Aprobar</button><button class="btn no" data-cx="no" data-id="${esc(c.id)}">✗ Rechazar</button></div></div>`;
+}
+async function resolverCambio(id, ok){
+  const c = S.cambios.find(x => x.id === id); if (!c) return;
+  if (!ok){ await setDoc(doc(colFam('cambios'), id), { estado:'rechazado', resueltoPor:S.yo, resueltoEn:Date.now() }, { merge:true }); toast('Petición rechazada'); return; }
+  const nuevo = document.querySelector(`[data-cxsel="${CSS.escape(id)}"]`)?.value;
+  if (!nuevo){ toast('Elige quién la hace'); return; }
+  let a = c.de.map(x => x === c.solicita ? nuevo : x);
+  a = [...new Set(a)];
+  await setDoc(doc(colFam('cambios'), id), { estado:'aprobado', a, resueltoPor:S.yo, resueltoEn:Date.now() }, { merge:true });
+  toast('Cambio aprobado');
 }
 
 // ---------- vista: hoy ----------
@@ -374,17 +501,22 @@ function vHoy(){
   const hoy = hoyStr(), ahora = Date.now();
   const occs = ocurrencias(hoy);
   let h = `<p class="sub" style="margin:-8px 2px 0">${fLarga(hoy)}</p>`;
-  if (esPadre()){
+  if (esAdmin()){
+    const sol = S.cambios.filter(c => c.estado === 'pendiente').sort((a,b) => a.fecha.localeCompare(b.fecha));
     const revisar = Object.entries(S.registros).filter(([,r]) => r.estado === 'hecha').map(([k,r]) => occDeRegistro(k,r)).sort((a,b) => a.fecha.localeCompare(b.fecha));
     const vencidas = [];
     for (let i = 7; i >= 0; i--) ocurrencias(ymd(addDays(new Date(), -i))).forEach(o => { if (!o.reg && o.limite < ahora) vencidas.push(o); });
+    const mias = occs.filter(o => o.personas.includes(S.yo) && !o.reg);
     const resto = occs.filter(o => (o.reg && o.reg.estado !== 'hecha') || (!o.reg && o.limite >= ahora));
+    if (sol.length) h += `<h2>Peticiones de cambio<span class="n">${sol.length}</span></h2>` + sol.map(tarjetaCambio).join('');
     h += `<h2>Por revisar${revisar.length?`<span class="n">${revisar.length}</span>`:''}</h2>` + (revisar.length ? revisar.map(tarjeta).join('') : '<div class="card vacio">Nada pendiente de revisar 👌</div>');
+    if (mias.length) h += `<h2>Lo tuyo de hoy</h2>` + mias.map(tarjeta).join('');
     if (vencidas.length) h += `<h2>Vencidas sin marcar<span class="n">${vencidas.length}</span></h2>` + vencidas.map(tarjeta).join('');
     h += `<h2>Hoy en casa</h2>` + (resto.length ? resto.map(tarjeta).join('') : '<div class="card vacio">No queda nada más para hoy.</div>');
   } else {
-    const m = marcador(hoyStr().slice(0,8)+'01', hoy)[S.yo] || {pts:0};
-    const sem = marcador(ymd(lunes(new Date())), hoy)[S.yo] || {pts:0};
+    const n = new Date();
+    const m = marcador(ymd(new Date(n.getFullYear(), n.getMonth(), 1)), hoy)[S.yo] || {pts:0};
+    const sem = marcador(ymd(lunes(n)), hoy)[S.yo] || {pts:0};
     const mias = occs.filter(o => o.personas.includes(S.yo));
     const atras = [];
     for (let i = 3; i >= 1; i--) ocurrencias(ymd(addDays(new Date(), -i))).forEach(o => { if (!o.reg && o.personas.includes(S.yo)) atras.push(o); });
@@ -392,31 +524,58 @@ function vHoy(){
     h += `<div class="resumen" style="margin-top:14px"><div class="card"><b>${quedan}</b><span>por hacer hoy</span></div><div class="card"><b>${sem.pts}</b><span>pts esta semana</span></div><div class="card"><b>${m.pts}</b><span>pts este mes</span></div></div>`;
     h += `<h2>Tus tareas de hoy</h2>` + (mias.length ? mias.map(tarjeta).join('') : '<div class="card vacio">Hoy no tienes tareas 🎉</div>');
     if (atras.length) h += `<h2>Te quedaron pendientes</h2><p class="sub" style="margin:-6px 2px 10px">Si las haces ahora cuentan la mitad de puntos.</p>` + atras.map(tarjeta).join('');
+    const misSol = S.cambios.filter(c => c.solicita === S.yo && (c.estado === 'pendiente' || (c.resueltoEn||0) > ahora - 7*86400000)).sort((a,b) => b.creado - a.creado);
+    if (misSol.length) h += `<h2>Tus peticiones de cambio</h2><div class="card">` + misSol.map(c => `<div class="linea"><span class="nm">${esc(c.nombre)}<div class="sub" style="margin:0">${fCorta(c.fecha)}${c.estado==='aprobado'?` · la hace ${esc(nombres(c.a||[]))}`:''}</div></span>${c.estado==='pendiente'?'<span class="chip ambar">Pendiente</span>':c.estado==='aprobado'?'<span class="chip verde">Aprobada</span>':'<span class="chip rojo">Rechazada</span>'}</div>`).join('') + `</div>`;
   }
   return h;
 }
 
-// ---------- vista: semana ----------
-function vSemana(){
-  const ini = S.semana, fin = addDays(ini, 6), hoy = hoyStr(), ahora = Date.now();
-  let h = `<div class="semnav"><button class="btn sec" data-sem="-1">‹</button><b>${ini.getDate()} ${MESES[ini.getMonth()].slice(0,3)} – ${fin.getDate()} ${MESES[fin.getMonth()].slice(0,3)}</b><button class="btn sec" data-sem="1">›</button></div>
-  <div class="row2" style="margin-bottom:14px"><div><select id="filtro"><option value="todos">Toda la familia</option>${miembros().map(m => `<option value="${esc(m.id)}" ${S.filtro===m.id?'selected':''}>${esc(m.nombre)}</option>`).join('')}</select></div>
-  <div style="flex:none"><button class="btn sec" data-print>🖨️ Imprimir</button></div></div>`;
+// ---------- vista: calendario (semana / mes, todo / lo mío) ----------
+const filtroCal = () => S.solo ? S.yo : S.filtro;
+const filtrar = occs => { const f = filtroCal(); return f === 'todos' ? occs : occs.filter(o => o.personas.includes(f)); };
+function lineaOcc(o){
+  const st = o.reg ? o.reg.estado : (o.limite < Date.now() ? 'venc' : '');
+  return `<div class="linea"><span class="st ${st}"></span><span class="h">${esc(o.tarea.hora||'')}</span><span class="nm">${esc(o.tarea.zona?.emoji||'')} ${esc(o.tarea.nombre)}</span><span class="sub" style="margin:0;text-align:right">${esc(nombres(o.personas)||'—')}</span></div>`;
+}
+function vCal(){
+  let h = `<div class="controles"><div class="seg"><button data-cal="semana" class="${S.modoCal==='semana'?'on':''}">Semana</button><button data-cal="mes" class="${S.modoCal==='mes'?'on':''}">Mes</button></div>
+    <div class="seg"><button data-solo="0" class="${!S.solo?'on':''}">Todos</button><button data-solo="1" class="${S.solo?'on':''}">👤 Lo mío</button></div></div>`;
+  if (!S.solo) h += `<div style="margin-bottom:10px"><select id="filtro"><option value="todos">Toda la familia</option>${miembros().map(m => `<option value="${esc(m.id)}" ${S.filtro===m.id?'selected':''}>Solo ${esc(m.nombre)}</option>`).join('')}</select></div>`;
+  return h + (S.modoCal === 'semana' ? calSemana() : calMes());
+}
+function calSemana(){
+  const ini = S.semana, fin = addDays(ini, 6), hoy = hoyStr();
+  let h = `<div class="semnav"><button class="btn sec" data-sem="-1">‹</button><b>${ini.getDate()} ${MESES[ini.getMonth()].slice(0,3)} – ${fin.getDate()} ${MESES[fin.getMonth()].slice(0,3)}</b><button class="btn sec" data-sem="1">›</button><button class="btn sec" data-print>🖨️</button></div>`;
   for (let i = 0; i < 7; i++){
-    const f = ymd(addDays(ini, i));
-    const occs = ocurrencias(f).filter(o => S.filtro === 'todos' || o.personas.includes(S.filtro));
-    h += `<div class="card dia ${f===hoy?'hoy':''}"><h3>${fLarga(f)}${f===hoy?' · hoy':''}</h3>` +
-      (occs.length ? occs.map(o => { const st = o.reg ? o.reg.estado : (o.limite < ahora ? 'venc' : ''); return `<div class="linea"><span class="st ${st}"></span><span class="h">${esc(o.tarea.hora||'')}</span><span class="nm">${esc(o.tarea.nombre)}</span><span class="sub" style="margin:0">${esc(nombres(o.personas)||'—')}</span></div>`; }).join('') : '<div class="sub">Sin tareas</div>') + `</div>`;
+    const f = ymd(addDays(ini, i)); const occs = filtrar(ocurrencias(f));
+    h += `<div class="card dia ${f===hoy?'hoy':''}"><h3>${fLarga(f)}${f===hoy?' · hoy':''}</h3>` + (occs.length ? occs.map(lineaOcc).join('') : '<div class="sub">Sin tareas</div>') + `</div>`;
   }
   return h + `<p class="sub">● verde: validada · ● amarillo: falta el visto bueno · ○ roja: vencida</p>`;
 }
+function calMes(){
+  const m0 = S.mes, hoy = hoyStr(), ahora = Date.now();
+  const ini = lunes(m0), finMes = new Date(m0.getFullYear(), m0.getMonth()+1, 0);
+  const fin = addDays(lunes(finMes), 6);
+  if (S.diaSel.slice(0,7) !== ymd(m0).slice(0,7)) S.diaSel = hoy.slice(0,7) === ymd(m0).slice(0,7) ? hoy : ymd(m0);
+  let h = `<div class="semnav"><button class="btn sec" data-mes="-1">‹</button><b style="text-transform:capitalize">${MESES[m0.getMonth()]} ${m0.getFullYear()}</b><button class="btn sec" data-mes="1">›</button></div><div class="mes">`;
+  h += DIAS.map(d => `<div class="cab">${d}</div>`).join('');
+  for (let d = ini; d <= fin; d = addDays(d, 1)){
+    const f = ymd(d), occs = filtrar(ocurrencias(f));
+    const venc = occs.some(o => !o.reg && o.limite < ahora), hechas = occs.filter(o => o.reg && o.reg.estado === 'ok').length;
+    const cls = !occs.length ? '' : hechas === occs.length ? 'ok' : venc ? 'venc' : '';
+    h += `<div class="c ${d.getMonth()!==m0.getMonth()?'fuera':''} ${f===hoy?'hoy':''} ${f===S.diaSel?'sel':''}" data-dia="${f}"><span class="num">${d.getDate()}</span>${occs.length?`<span class="cnt ${cls}">${occs.length}</span>`:''}</div>`;
+  }
+  const occs = filtrar(ocurrencias(S.diaSel));
+  h += `</div><div class="card dia" style="margin-top:12px"><h3>${fLarga(S.diaSel)}</h3>${occs.length ? occs.map(lineaOcc).join('') : '<div class="sub">Sin tareas</div>'}</div>`;
+  return h + `<p class="sub">El número es cuántas tareas hay ese día. Verde: todas validadas · rojo: alguna vencida.</p>`;
+}
 function imprimir(){
-  const ini = S.semana, quien = S.filtro, m = miembro(quien);
+  const ini = S.semana, quien = filtroCal(), m = miembro(quien);
   let filas = '';
   for (let i = 0; i < 7; i++){
     const f = ymd(addDays(ini, i));
-    const occs = ocurrencias(f).filter(o => quien === 'todos' || o.personas.includes(quien));
-    filas += `<tr><th>${fLarga(f)}</th><td>${occs.map(o => `<span class="c">☐ ${esc(o.tarea.hora||'')} — ${esc(o.tarea.nombre)}${quien==='todos'?` (${esc(nombres(o.personas))})`:''}</span>`).join('') || '—'}</td></tr>`;
+    const occs = filtrar(ocurrencias(f));
+    filas += `<tr><th>${fLarga(f)}</th><td>${occs.map(o => `<span class="c">☐ ${esc(o.tarea.hora||'')} — ${esc(o.tarea.zona?.nombre||'')}: ${esc(o.tarea.nombre)}${quien==='todos'?` (${esc(nombres(o.personas))})`:''}</span>`).join('') || '—'}</td></tr>`;
   }
   $('#print').innerHTML = `<h1>Tareas de ${esc(m ? m.nombre : 'la familia')}</h1><p>Semana del ${fLarga(ymd(ini))} al ${fLarga(ymd(addDays(ini,6)))}</p><table>${filas}</table>`;
   window.print();
@@ -440,60 +599,119 @@ function vPuntos(){
   return h;
 }
 
-// ---------- vista: tareas ----------
-function descAsig(t){
-  if (t.asignacion === 'rotacion'){ const p = parejaDelMes(new Date(), t.grupo); return `Turno ${letra(Number(t.grupo)||0)} · este mes: ${nombres(p)||'—'}`; }
-  if (t.asignacion === 'cada') return `Cada uno la suya: ${nombres(t.personas||[])||'—'}`;
-  return nombres(t.personas||[]) || 'Sin asignar';
+// ---------- vista: tareas por zonas ----------
+function descFrec(e){
+  if (e.frecuencia === 'semanal') return (e.dias||[]).slice().sort().map(d => DIAS[d]).join(', ') || 'sin días';
+  if (e.frecuencia === 'mensual') return `día ${e.diaMes||1}`;
+  if (e.frecuencia === 'trimestral') return `día ${e.diaMes||1} de ene, abr, jul y oct`;
+  return 'todos los días';
 }
-function descFrec(t){
-  if (t.frecuencia === 'semanal') return `Semanal · ${(t.dias||[]).slice().sort().map(d => DIAS[d]).join(', ')||'sin días'}`;
-  if (t.frecuencia === 'mensual') return `Mensual · día ${t.diaMes||1}`;
-  if (t.frecuencia === 'trimestral') return `Trimestral · día ${t.diaMes||1} de ene, abr, jul y oct`;
-  return 'Todos los días';
+function descPers(e){
+  if (!e.personas.length) return 'Sin asignar';
+  if (e.modo === 'cada') return `Cada uno la suya: ${nombres(e.personas)}`;
+  if (e.modo === 'turnos'){
+    const ahora = turnoDe(e, new Date());
+    const cada = e.cadaN === 1 ? 'cada vez' : `cada ${e.cadaN} veces`;
+    return `Se turnan ${nombres(e.personas)} (${cada}) · ahora le toca a ${miembro(ahora)?.nombre||'—'}`;
+  }
+  return nombres(e.personas);
 }
 function vTareas(){
-  const orden = ['diaria','semanal','mensual','trimestral'];
-  let h = esPadre() ? `<button class="btn acc full" data-tarea="">+ Nueva tarea</button>` : '';
-  for (const f of orden){
-    const ts = S.tareas.filter(t => t.frecuencia === f).sort((a,b) => (a.hora||'').localeCompare(b.hora||''));
-    if (!ts.length) continue;
-    h += `<h2>${{diaria:'Diarias',semanal:'Semanales',mensual:'Mensuales',trimestral:'Trimestrales'}[f]}</h2>` + ts.map(t => `<div class="card lista-t" ${esPadre()?`data-tarea="${esc(t.id)}"`:''}><div class="tarea"><div class="fila"><div class="tit">${esc(t.nombre)}${t.activa===false?' <span class="chip">pausada</span>':''}</div><div class="pts">${Number(t.puntos)||0} pts</div></div></div>
-      <div class="sub">${descFrec(t)} · antes de las ${esc(t.hora||'23:59')}</div><div class="sub">${esc(descAsig(t))}</div></div>`).join('');
+  let h = esAdmin() ? `<div class="acciones" style="margin:0 0 6px"><button class="btn acc grande" data-zona="">+ Nueva zona</button></div>` : '';
+  for (const z of zonasOrd()){
+    const ze = { ...z, personas:(z.personas||[]).filter(miembro), cadaN:Math.max(1,Number(z.cadaN)||1), inicioRot: z.inicioRot || hoyStr(), frecuencia: z.frecuencia||'diaria', dias:z.dias||[] };
+    const ts = S.tareas.filter(t => t.zonaId === z.id).sort((a,b) => (a.orden??99) - (b.orden??99));
+    h += `<div class="card"><div class="zona-h" ${esAdmin()?`data-zona="${esc(z.id)}"`:''}><span class="em">${esc(z.emoji||'📌')}</span><span class="nm">${esc(z.nombre)}${z.activa===false?' <span class="chip">pausada</span>':''}</span>${etq(ze.frecuencia)}</div>
+      <div class="sub">${descFrec(ze)} · antes de las ${esc(z.hora||'23:59')}</div><div class="sub">${esc(descPers(ze))}</div><div class="sublista">` +
+      ts.map(t => { const e = efectiva(t); return `<div class="sub-t" ${esAdmin()?`data-tarea="${esc(t.id)}"`:''}><span class="nm">${esc(t.nombre)}${t.activa===false?' <span class="chip">pausada</span>':''}
+        <div class="sub" style="margin:0">${t.heredaPers===false?esc(descPers(e)):'Igual que la zona'}${t.hora?` · antes de las ${esc(t.hora)}`:''}${t.heredaFrec===false?` · ${descFrec(e)}`:''}</div></span>${t.heredaFrec===false?etq(e.frecuencia):''}<span class="pts">${Number(t.puntos)||0} pts</span></div>`; }).join('') +
+      (esAdmin() ? `<div style="margin-top:8px"><button class="btn sec mini" data-tarea="" data-enzona="${esc(z.id)}">+ Añadir tarea a ${esc(z.nombre)}</button></div>` : '') + `</div></div>`;
   }
-  if (!S.tareas.length) h += '<div class="card vacio">Todavía no hay tareas.</div>';
+  const sueltas = S.tareas.filter(t => !zona(t.zonaId));
+  if (sueltas.length) h += `<h2>Sin zona</h2><div class="card">` + sueltas.map(t => `<div class="sub-t" ${esAdmin()?`data-tarea="${esc(t.id)}"`:''}><span class="nm">${esc(t.nombre)}</span></div>`).join('') + `</div>`;
+  if (!S.zonas.length) h += '<div class="card vacio">Todavía no hay zonas.</div>';
   return h;
 }
-function modalTarea(id){
-  const t = S.tareas.find(x => x.id === id) || { nombre:'', frecuencia:'semanal', dias:[], diaMes:1, hora:'21:00', puntos:2, asignacion:'rotacion', grupo:0, personas:[], activa:true };
-  const nP = Math.max(1, (S.config.rotacion?.parejas||[]).length);
-  abrirModal(`<h2>${id?'Editar tarea':'Nueva tarea'}</h2>
-    <label class="f">Nombre</label><input id="t_nom" value="${esc(t.nombre)}">
-    <div class="row2"><div><label class="f">Frecuencia</label><select id="t_frec">${Object.entries(FREC).map(([k,v]) => `<option value="${k}" ${t.frecuencia===k?'selected':''}>${v}</option>`).join('')}</select></div>
-      <div><label class="f">Hora límite</label><input id="t_hora" type="time" value="${esc(t.hora||'21:00')}"></div></div>
-    <div id="t_dias_w"><label class="f">Qué días</label><div class="dias">${DIAS.map((d,i) => `<label><input type="checkbox" value="${i}" ${(t.dias||[]).includes(i)?'checked':''}>${d}</label>`).join('')}</div></div>
-    <div id="t_dm_w"><label class="f">Día del mes</label><input id="t_dm" type="number" min="1" max="31" value="${Number(t.diaMes)||1}"></div>
-    <label class="f">Puntos</label><input id="t_pts" type="number" min="0" max="50" value="${Number(t.puntos)||0}">
-    <label class="f">Quién la hace</label><select id="t_asig"><option value="rotacion" ${t.asignacion==='rotacion'?'selected':''}>Por turnos mensuales (parejas)</option><option value="fija" ${t.asignacion==='fija'?'selected':''}>Siempre las mismas personas (juntas)</option><option value="cada" ${t.asignacion==='cada'?'selected':''}>Cada persona la suya</option></select>
-    <div id="t_grupo_w"><label class="f">Turno</label><select id="t_grupo">${Array.from({length:nP},(_,i) => `<option value="${i}" ${Number(t.grupo)===i?'selected':''}>Turno ${letra(i)} · este mes: ${esc(nombres(parejaDelMes(new Date(), i))||'—')}</option>`).join('')}</select></div>
-    <div id="t_pers_w"><label class="f">Personas</label><div class="checks">${miembros().map(m => `<label><input type="checkbox" value="${esc(m.id)}" ${(t.personas||[]).includes(m.id)?'checked':''}>${esc(m.nombre)}</label>`).join('')}</div></div>
-    <label class="f"><input type="checkbox" id="t_act" ${t.activa!==false?'checked':''}> Activa</label>
-    <div class="acciones" style="margin-top:18px"><button class="btn acc grande" id="t_ok">Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div>
-    ${id?'<div style="margin-top:14px"><button class="btn no full" id="t_del">Borrar tarea</button></div>':''}`, m => {
-      const vis = () => { const f = $('#t_frec').value, a = $('#t_asig').value;
-        $('#t_dias_w').style.display = f==='semanal' ? '' : 'none';
-        $('#t_dm_w').style.display = (f==='mensual'||f==='trimestral') ? '' : 'none';
-        $('#t_grupo_w').style.display = a==='rotacion' ? '' : 'none';
-        $('#t_pers_w').style.display = a==='rotacion' ? 'none' : ''; };
-      $('#t_frec').onchange = vis; $('#t_asig').onchange = vis; vis();
-      $('#t_ok').onclick = async () => {
-        const data = { nombre: $('#t_nom').value.trim(), frecuencia: $('#t_frec').value, hora: $('#t_hora').value || '23:59',
-          dias: [...m.querySelectorAll('.dias input:checked')].map(x => Number(x.value)), diaMes: Number($('#t_dm').value)||1,
-          puntos: Number($('#t_pts').value)||0, asignacion: $('#t_asig').value, grupo: Number($('#t_grupo').value)||0,
-          personas: [...m.querySelectorAll('#t_pers_w input:checked')].map(x => x.value), activa: $('#t_act').checked };
+
+// formularios reutilizables
+function formFrec(p, o){
+  return `<div class="row2"><div><label class="f">Periodicidad (etiqueta)</label><select id="${p}_frec">${Object.entries(FREC).map(([k,v]) => `<option value="${k}" ${o.frecuencia===k?'selected':''}>${v}</option>`).join('')}</select></div></div>
+    <div id="${p}_dias_w"><label class="f">Qué días</label><div class="dias" id="${p}_dias">${DIAS.map((d,i) => `<label><input type="checkbox" value="${i}" ${(o.dias||[]).includes(i)?'checked':''}>${d}</label>`).join('')}</div></div>
+    <div id="${p}_dm_w"><label class="f">Día del mes</label><input id="${p}_dm" type="number" min="1" max="31" value="${Number(o.diaMes)||1}"></div>`;
+}
+function visFrec(p){ const f = $(`#${p}_frec`).value; $(`#${p}_dias_w`).style.display = f==='semanal' ? '' : 'none'; $(`#${p}_dm_w`).style.display = (f==='mensual'||f==='trimestral') ? '' : 'none'; }
+function leerFrec(p){ return { frecuencia: $(`#${p}_frec`).value, dias: [...document.querySelectorAll(`#${p}_dias input:checked`)].map(x => Number(x.value)), diaMes: Number($(`#${p}_dm`).value) || 1 }; }
+function formPers(p, o){
+  return `<label class="f">Quién la hace</label><div class="checks" id="${p}_pers">${miembros().map(m => `<label><input type="checkbox" value="${esc(m.id)}" ${(o.personas||[]).includes(m.id)?'checked':''}>${esc(m.nombre)}</label>`).join('')}</div>
+    <label class="f">Cómo se reparten</label><select id="${p}_modo">${Object.entries(MODOS).map(([k,v]) => `<option value="${k}" ${(o.modo||'juntos')===k?'selected':''}>${v}</option>`).join('')}</select>
+    <div id="${p}_n_w"><label class="f">Cambia de persona cada… (en una tarea diaria, 1 = cada día; 3 = cada tres días)</label><input id="${p}_n" type="number" min="1" max="60" value="${Math.max(1,Number(o.cadaN)||1)}"></div>`;
+}
+function visPers(p){ $(`#${p}_n_w`).style.display = $(`#${p}_modo`).value === 'turnos' ? '' : 'none'; }
+function leerPers(p){ return { personas: [...document.querySelectorAll(`#${p}_pers input:checked`)].map(x => x.value), modo: $(`#${p}_modo`).value, cadaN: Math.max(1, Number($(`#${p}_n`).value) || 1) }; }
+
+function modalZona(id){
+  const z = zona(id) || { nombre:'', emoji:'📌', frecuencia:'diaria', dias:[], diaMes:1, hora:'21:00', personas:[], modo:'juntos', cadaN:1, activa:true };
+  abrirModal(`<h2>${id?'Editar zona':'Nueva zona'}</h2>
+    <div class="row2"><div style="flex:0 0 70px"><label class="f">Icono</label><input id="z_em" value="${esc(z.emoji||'')}" maxlength="4" style="text-align:center;font-size:20px"></div><div><label class="f">Nombre</label><input id="z_nom" value="${esc(z.nombre)}" placeholder="p. ej. Cocina"></div></div>
+    <p class="sub">Lo que pongas aquí lo heredan todas las tareas de la zona, salvo las que tengan algo propio.</p>
+    ${formFrec('z', z)}
+    <label class="f">Hora límite</label><input id="z_hora" type="time" value="${esc(z.hora||'21:00')}">
+    ${formPers('z', z)}
+    <label class="herencia"><input type="checkbox" id="z_act" ${z.activa!==false?'checked':''}> Zona activa</label>
+    <div class="acciones" style="margin-top:18px"><button class="btn acc grande" id="z_ok">Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div>
+    ${id?'<div style="margin-top:14px"><button class="btn no full" id="z_del">Borrar zona y sus tareas</button></div>':''}`, () => {
+      $('#z_frec').onchange = () => visFrec('z'); $('#z_modo').onchange = () => visPers('z'); visFrec('z'); visPers('z');
+      $('#z_ok').onclick = async () => {
+        const data = { nombre: $('#z_nom').value.trim(), emoji: $('#z_em').value.trim() || '📌', hora: $('#z_hora').value || '23:59', activa: $('#z_act').checked, ...leerFrec('z'), ...leerPers('z') };
         if (!data.nombre){ toast('Ponle un nombre'); return; }
         if (data.frecuencia==='semanal' && !data.dias.length){ toast('Elige al menos un día'); return; }
-        await setDoc(id ? doc(colFam('tareas'), id) : doc(colFam('tareas')), data);
+        if (!z.inicioRot || JSON.stringify(z.personas||[]) !== JSON.stringify(data.personas)) data.inicioRot = hoyStr();
+        if (!id) data.orden = (Math.max(0, ...S.zonas.map(x => x.orden||0)) + 1);
+        await setDoc(id ? doc(colFam('zonas'), id) : doc(colFam('zonas')), data, { merge:true });
+        cerrarModal(); toast('Zona guardada');
+      };
+      if (id) $('#z_del').onclick = async () => {
+        if (!confirm(`¿Borrar la zona ${z.nombre} y todas sus tareas? Los puntos ya ganados se mantienen.`)) return;
+        const b = writeBatch(db); S.tareas.filter(t => t.zonaId === id).forEach(t => b.delete(doc(colFam('tareas'), t.id))); b.delete(doc(colFam('zonas'), id));
+        await b.commit(); cerrarModal(); toast('Zona borrada');
+      };
+    });
+}
+function modalTarea(id, enZona){
+  const t = S.tareas.find(x => x.id === id) || { zonaId: enZona || zonasOrd()[0]?.id || '', nombre:'', puntos:1, hora:'', heredaFrec:true, heredaPers:true, activa:true };
+  const zt = zona(t.zonaId) || {};
+  const base = { frecuencia: t.frecuencia || zt.frecuencia || 'diaria', dias: t.dias || zt.dias || [], diaMes: t.diaMes || zt.diaMes || 1,
+                 personas: t.personas || zt.personas || [], modo: t.modo || zt.modo || 'juntos', cadaN: t.cadaN || zt.cadaN || 1 };
+  abrirModal(`<h2>${id?'Editar tarea':'Nueva tarea'}</h2>
+    <label class="f">Zona</label><select id="t_zona">${zonasOrd().map(z => `<option value="${esc(z.id)}" ${t.zonaId===z.id?'selected':''}>${esc(z.emoji||'')} ${esc(z.nombre)}</option>`).join('')}</select>
+    <label class="f">Nombre</label><input id="t_nom" value="${esc(t.nombre)}" placeholder="p. ej. Quitar el lavaplatos">
+    <div class="row2"><div><label class="f">Puntos</label><input id="t_pts" type="number" min="0" max="50" value="${Number(t.puntos)||0}"></div>
+      <div><label class="f">Hora límite (vacío = la de la zona)</label><input id="t_hora" type="time" value="${esc(t.hora||'')}"></div></div>
+    <label class="herencia"><input type="checkbox" id="t_hf" ${t.heredaFrec!==false?'checked':''}> Misma periodicidad que la zona <span class="sub" id="t_hf_txt" style="margin:0"></span></label>
+    <div class="blk" id="t_frec_blk">${formFrec('t', base)}</div>
+    <label class="herencia"><input type="checkbox" id="t_hp" ${t.heredaPers!==false?'checked':''}> Mismas personas que la zona <span class="sub" id="t_hp_txt" style="margin:0"></span></label>
+    <div class="blk" id="t_pers_blk">${formPers('t', base)}</div>
+    <label class="herencia"><input type="checkbox" id="t_act" ${t.activa!==false?'checked':''}> Activa</label>
+    <div class="acciones" style="margin-top:18px"><button class="btn acc grande" id="t_ok">Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div>
+    ${id?'<div style="margin-top:14px"><button class="btn no full" id="t_del">Borrar tarea</button></div>':''}`, () => {
+      const vis = () => {
+        const z = zona($('#t_zona').value) || {};
+        const ze = { ...z, personas:(z.personas||[]).filter(miembro), cadaN:Math.max(1,Number(z.cadaN)||1), inicioRot:z.inicioRot||hoyStr(), frecuencia:z.frecuencia||'diaria', dias:z.dias||[] };
+        $('#t_hf_txt').textContent = `(${FREC[ze.frecuencia]} · ${descFrec(ze)})`;
+        $('#t_hp_txt').textContent = `(${descPers(ze)})`;
+        $('#t_frec_blk').style.display = $('#t_hf').checked ? 'none' : '';
+        $('#t_pers_blk').style.display = $('#t_hp').checked ? 'none' : '';
+        visFrec('t'); visPers('t');
+      };
+      ['t_zona','t_hf','t_hp','t_frec','t_modo'].forEach(x => $('#'+x).onchange = vis); vis();
+      $('#t_ok').onclick = async () => {
+        const data = { zonaId: $('#t_zona').value, nombre: $('#t_nom').value.trim(), puntos: Number($('#t_pts').value)||0, hora: $('#t_hora').value || '',
+          heredaFrec: $('#t_hf').checked, heredaPers: $('#t_hp').checked, activa: $('#t_act').checked };
+        if (!data.nombre){ toast('Ponle un nombre'); return; }
+        if (!data.heredaFrec){ Object.assign(data, leerFrec('t')); if (data.frecuencia==='semanal' && !data.dias.length){ toast('Elige al menos un día'); return; } }
+        if (!data.heredaPers){ Object.assign(data, leerPers('t')); if (!t.inicioRot || JSON.stringify(t.personas||[]) !== JSON.stringify(data.personas)) data.inicioRot = hoyStr(); }
+        if (!id) data.orden = Math.max(0, ...S.tareas.filter(x => x.zonaId === data.zonaId).map(x => x.orden||0)) + 1;
+        await setDoc(id ? doc(colFam('tareas'), id) : doc(colFam('tareas')), data, { merge:true });
         cerrarModal(); toast('Tarea guardada');
       };
       if (id) $('#t_del').onclick = async () => { if (!confirm('¿Borrar esta tarea? Los puntos ya ganados se mantienen.')) return; await deleteDoc(doc(colFam('tareas'), id)); cerrarModal(); toast('Tarea borrada'); };
@@ -502,56 +720,37 @@ function modalTarea(id){
 
 // ---------- vista: ajustes ----------
 function vAjustes(){
-  const r = S.config.rotacion || {}, cent = Number(S.config.centimosPorPunto)||0;
-  let h = `<div class="card"><div class="linea" style="border:0"><span class="nm">Estás como <b>${esc(yo().nombre)}</b></span><button class="btn sec" data-cambiar>Cambiar</button></div></div>`;
-  h += `<h2>Familia</h2><div class="card">` + miembros().map(m => `<div class="linea"><span class="dot" style="background:${esc(m.color)}">${esc(m.nombre[0])}</span><span class="nm">${esc(m.nombre)}</span><span class="sub" style="margin:0">${m.rol==='padre'?'Padre/madre':'Hijo/a'} · ${m.movil?'con móvil':'sin móvil'}${m.rol==='padre'&&m.pin?' · 🔒':''}</span></div>`).join('') +
-    (esPadre()?'<div style="margin-top:10px"><button class="btn sec full" data-ed="miembros">Editar familia</button></div>':'') + `</div>`;
-  h += `<h2>Turnos mensuales</h2><div class="card">` + (r.parejas||[]).map((p,i) => `<div class="linea"><b style="width:70px">Turno ${letra(i)}</b><span class="nm">este mes: ${esc(nombres(parejaDelMes(new Date(), i))||'—')}</span></div>`).join('') +
-    `<div class="sub">Cada mes, los turnos van pasando a la siguiente pareja.</div>` + (esPadre()?'<div style="margin-top:10px"><button class="btn sec full" data-ed="turnos">Editar parejas</button></div>':'') + `</div>`;
-  h += `<h2>Paga</h2><div class="card"><div class="sub" style="margin:0">${cent?`Cada punto vale ${cent} céntimos.`:'Los puntos todavía no se pasan a euros.'}</div>` + (esPadre()?'<div style="margin-top:10px"><button class="btn sec full" data-ed="paga">Cambiar</button></div>':'') + `</div>`;
+  const cent = Number(S.config.centimosPorPunto)||0;
+  let h = `<div class="card"><div class="linea" style="border:0"><span class="nm">Estás como <b>${esc(yo().nombre)}</b>${esAdmin()?' · administrador 🔑':''}</span><button class="btn sec" data-cambiar>Cambiar</button></div></div>`;
+  h += `<h2>Familia</h2><div class="card">` + miembros().map(m => `<div class="linea"><span class="dot" style="background:${esc(m.color)}">${esc(m.nombre[0])}</span><span class="nm">${esc(m.nombre)}</span><span class="sub" style="margin:0">${esAdminM(m)?'Administrador 🔑':'Hijo/a'} · ${m.movil?'con móvil':'sin móvil'}</span></div>`).join('') +
+    (esAdmin()?'<div style="margin-top:10px"><button class="btn sec full" data-ed="miembros">Editar familia</button></div>':'') + `</div>`;
+  h += `<h2>Paga</h2><div class="card"><div class="sub" style="margin:0">${cent?`Cada punto vale ${cent} céntimos.`:'Los puntos todavía no se pasan a euros.'}</div>` + (esAdmin()?'<div style="margin-top:10px"><button class="btn sec full" data-ed="paga">Cambiar</button></div>':'') + `</div>`;
   h += `<h2>Instalar en el iPhone</h2><div class="card sub" style="margin-top:0">Abre esta página en <b>Safari</b> → botón <b>Compartir</b> → <b>Añadir a pantalla de inicio</b>.</div>`;
-  if (esPadre()) h += `<h2>Código familiar</h2><div class="card"><div class="sub" style="margin:0">Para añadir otro móvil, escribe este código al abrir la app:</div><p><b>${esc(S.fam)}</b></p><button class="btn no full" data-salir>Salir de esta familia en este móvil</button></div>`;
+  if (esAdmin()) h += `<h2>Código familiar</h2><div class="card"><div class="sub" style="margin:0">Para añadir otro móvil, escribe este código al abrir la app:</div><p><b>${esc(S.fam)}</b></p><button class="btn no full" data-salir>Salir de esta familia en este móvil</button></div>`;
   return h;
 }
 function modalMiembros(){
   const fila = m => `<div class="miembro" data-id="${esc(m.id||'')}" data-color="${esc(m.color||'')}"><input type="text" class="m_nom" value="${esc(m.nombre||'')}" placeholder="Nombre">
-    <select class="m_rol"><option value="hijo" ${m.rol!=='padre'?'selected':''}>Hijo/a</option><option value="padre" ${m.rol==='padre'?'selected':''}>Padre/madre</option></select><button class="x" data-quitar>×</button>
-    <div class="x2"><label><input type="checkbox" class="m_mov" ${m.movil?'checked':''}> Tiene móvil</label><span>PIN (padres):</span><input type="text" inputmode="numeric" class="m_pin" maxlength="6" value="${esc(m.pin||'')}"></div></div>`;
+    <select class="m_rol"><option value="hijo" ${!esAdminM(m)?'selected':''}>Hijo/a</option><option value="admin" ${esAdminM(m)?'selected':''}>Administrador</option></select><button class="x" data-quitar>×</button>
+    <div class="x2"><label><input type="checkbox" class="m_mov" ${m.movil?'checked':''}> Tiene móvil</label><span>Código admin:</span><input type="text" inputmode="numeric" class="m_pin" maxlength="6" value="${esc(esAdminM(m) ? (m.pin||PIN_DEFECTO) : '')}" placeholder="${PIN_DEFECTO}"></div></div>`;
   abrirModal(`<h2>Editar familia</h2><div id="mlist">${miembros().map(fila).join('')}</div>
     <button class="btn sec full" id="m_add">+ Añadir persona</button>
-    <p class="sub">El PIN impide que los hijos entren como padres para validarse tareas.</p>
-    <div class="acciones"><button class="btn acc grande" id="m_ok">Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div>`, m => {
-      m.addEventListener('click', e => { if (e.target.matches('[data-quitar]')) e.target.closest('.miembro').remove(); });
+    <p class="sub">Los administradores entran con su código (por defecto ${PIN_DEFECTO}) y son los únicos que validan tareas, aprueban cambios y editan zonas.</p>
+    <div class="acciones"><button class="btn acc grande" id="m_ok">Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div>`, sh => {
+      sh.addEventListener('click', e => { if (e.target.matches('[data-quitar]')) e.target.closest('.miembro').remove(); });
       $('#m_add').onclick = () => $('#mlist').insertAdjacentHTML('beforeend', fila({rol:'hijo', movil:true}));
       $('#m_ok').onclick = async () => {
         const usados = new Set(); const lista = [];
-        [...m.querySelectorAll('.miembro')].forEach((el,i) => {
+        [...sh.querySelectorAll('.miembro')].forEach((el,i) => {
           const nombre = el.querySelector('.m_nom').value.trim(); if (!nombre) return;
           let id = el.dataset.id;
           if (!id){ const base = nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'') || 'persona'; id = base; let k = 2; while (usados.has(id) || miembro(id)) id = base + k++; }
           usados.add(id);
           const rol = el.querySelector('.m_rol').value;
-          lista.push({ id, nombre, rol, movil: el.querySelector('.m_mov').checked, color: el.dataset.color || COLORES[i % COLORES.length], pin: rol==='padre' ? el.querySelector('.m_pin').value.trim() : '' });
+          lista.push({ id, nombre, rol, movil: el.querySelector('.m_mov').checked, color: el.dataset.color || COLORES[i % COLORES.length], pin: rol==='admin' ? (el.querySelector('.m_pin').value.trim() || PIN_DEFECTO) : '' });
         });
-        if (!lista.some(x => x.rol==='padre')){ toast('Tiene que haber al menos un padre o madre'); return; }
+        if (!lista.some(x => x.rol==='admin')){ toast('Tiene que haber al menos un administrador'); return; }
         await setDoc(refFam(), { miembros: lista }, { merge:true }); cerrarModal(); toast('Familia guardada');
-      };
-    });
-}
-function modalTurnos(){
-  const r = S.config.rotacion || { parejas:[], inicio: hoyStr().slice(0,7) };
-  const opts = sel => `<option value="">—</option>` + miembros().map(m => `<option value="${esc(m.id)}" ${sel===m.id?'selected':''}>${esc(m.nombre)}</option>`).join('');
-  const fila = (p,i) => `<div class="pareja"><span>Turno ${letra(i)}</span><select>${opts(p.ids?.[0])}</select><select>${opts(p.ids?.[1])}</select><button class="x" data-quitar>×</button></div>`;
-  abrirModal(`<h2>Parejas por turnos</h2><p class="sub">En el mes de inicio, el Turno A hace las tareas del turno A. Al mes siguiente se cambian.</p>
-    <div id="plist">${(r.parejas||[]).map(fila).join('')}</div><button class="btn sec full" id="p_add">+ Añadir pareja</button>
-    <label class="f">Mes de inicio</label><input id="p_ini" type="month" value="${esc(r.inicio||hoyStr().slice(0,7))}">
-    <div class="acciones" style="margin-top:16px"><button class="btn acc grande" id="p_ok">Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div>`, m => {
-      const renum = () => m.querySelectorAll('.pareja > span').forEach((s,i) => s.textContent = 'Turno ' + letra(i));
-      m.addEventListener('click', e => { if (e.target.matches('[data-quitar]')){ e.target.closest('.pareja').remove(); renum(); } });
-      $('#p_add').onclick = () => { $('#plist').insertAdjacentHTML('beforeend', fila({}, m.querySelectorAll('.pareja').length)); };
-      $('#p_ok').onclick = async () => {
-        const parejas = [...m.querySelectorAll('.pareja')].map(el => ({ ids: [...el.querySelectorAll('select')].map(s => s.value).filter(Boolean) })).filter(p => p.ids.length);
-        await setDoc(refFam(), { rotacion: { parejas, inicio: $('#p_ini').value || hoyStr().slice(0,7) } }, { merge:true }); cerrarModal(); toast('Turnos guardados');
       };
     });
 }
@@ -569,27 +768,33 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.ta
 
 // ---------- clics ----------
 document.addEventListener('click', async e => {
-  const el = e.target.closest('button,[data-tab],[data-tarea]'); if (!el || el.closest('#modal')) return;
+  const el = e.target.closest('button,[data-tab],[data-tarea],[data-zona],[data-dia]'); if (!el || el.closest('#modal')) return;
   try{
     if (el.dataset.quien){ elegirYo(el.dataset.quien); return; }
     if ('quienTodos' in el.dataset){ pantallaQuien(true); return; }
     if (el.dataset.tab){ S.tab = el.dataset.tab; render(); scrollTo(0,0); return; }
-    if (el.dataset.a){ const o = S.occ[el.dataset.k]; if (!o) return; el.disabled = true;
+    if (el.dataset.a){ const o = S.occ[el.dataset.k]; if (!o) return;
+      if (el.dataset.a === 'cambio'){ modalCambio(o); return; }
+      el.disabled = true;
       if (el.dataset.a === 'undo') await deshacer(o); else await marcar(o, el.dataset.a); return; }
+    if (el.dataset.cx){ el.disabled = true; await resolverCambio(el.dataset.id, el.dataset.cx === 'ok'); el.disabled = false; return; }
+    if (el.dataset.cal){ S.modoCal = el.dataset.cal; render(); return; }
+    if (el.dataset.solo){ S.solo = el.dataset.solo === '1'; render(); return; }
     if (el.dataset.sem){ S.semana = addDays(S.semana, 7*Number(el.dataset.sem)); render(); return; }
+    if (el.dataset.mes){ S.mes = new Date(S.mes.getFullYear(), S.mes.getMonth() + Number(el.dataset.mes), 1); render(); return; }
+    if (el.dataset.dia){ S.diaSel = el.dataset.dia; render(); return; }
     if ('print' in el.dataset){ imprimir(); return; }
-    if ('tarea' in el.dataset){ modalTarea(el.dataset.tarea); return; }
+    if ('zona' in el.dataset){ modalZona(el.dataset.zona); return; }
+    if ('tarea' in el.dataset){ modalTarea(el.dataset.tarea, el.dataset.enzona); return; }
     if ('cambiar' in el.dataset){ S.yo = null; ls.del('yo'); render(); return; }
     if ('salir' in el.dataset){ if (confirm('¿Quitar la familia de este móvil? Los datos no se borran.')) salirFamilia(); return; }
     if (el.dataset.ed === 'miembros') modalMiembros();
-    if (el.dataset.ed === 'turnos') modalTurnos();
     if (el.dataset.ed === 'paga') modalPaga();
   }catch(err){ toast('Algo falló: ' + (err.code || err.message)); el.disabled = false; }
 });
 document.addEventListener('change', e => { if (e.target.id === 'filtro'){ S.filtro = e.target.value; render(); } });
-// Al volver a la app (desde segundo plano) refresca "vencidas" y la fecha de hoy
-document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
-setInterval(() => { if (!document.hidden && $('#modal').classList.contains('hidden')) render(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#modal').classList.contains('hidden')) render(); });
+setInterval(() => { if (!document.hidden && $('#modal').classList.contains('hidden') && !document.activeElement?.matches('select,input')) render(); }, 60000);
 </script>
 </body>
 </html>
